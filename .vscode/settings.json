@@ -13,7 +13,7 @@
     },
     {
       "name": "JavaSE-17",
-      "path": "/Users/manvenpratapsingh/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+      "path": "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
     }
   ],
   "java.import.gradle.enabled": false,
