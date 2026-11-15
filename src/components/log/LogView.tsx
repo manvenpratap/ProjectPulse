@@ -30,7 +30,7 @@ import PageHeader from '../shared/PageHeader';
 import Button from '../shared/Button';
 import Modal from '../shared/Modal';
 import SlideOverDrawer from '../shared/SlideOverDrawer';
-import DataTable, { ColumnDef } from '../shared/DataTable';
+import DataTable, { ColumnDef, DensityMode } from '../shared/DataTable';
 import { usePagination } from '../shared/TablePagination';
 import { toast } from '../../utils/toast';
 import clsx from 'clsx';
@@ -103,6 +103,8 @@ const LogView: React.FC = () => {
     }
     return 'table';
   });
+
+  const [density, setDensity] = useState<DensityMode>('compact');
 
   // Sorting
   const [sortField, setSortField] = useState<string>('ts');
@@ -643,39 +645,8 @@ const LogView: React.FC = () => {
             <span>Transactional Audit Entries Recorded</span>
           </span>
         }
-        actions={
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            {/* View Mode Toggle */}
-            <div className="flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-              <button
-                onClick={() => handleSetViewMode('table')}
-                title="Linear-Grade Enterprise Audit Table"
-                className={clsx(
-                  "px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'table'
-                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs"
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <Table size={13} />
-                <span className="hidden sm:inline">Audit Grid</span>
-              </button>
-              <button
-                onClick={() => handleSetViewMode('stream')}
-                title="Chronological Timeline Stream"
-                className={clsx(
-                  "px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'stream'
-                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs"
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <LayoutList size={13} />
-                <span className="hidden sm:inline">Timeline</span>
-              </button>
-            </div>
-
-            {/* Export CSV Button */}
+        primaryAction={
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -686,25 +657,23 @@ const LogView: React.FC = () => {
               <FileSpreadsheet size={13} className="text-emerald-500" />
               <span className="hidden sm:inline">Export CSV</span>
             </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsAddModalOpen(true)}
+              className="h-9 px-3.5 rounded-xl font-bold flex items-center gap-1.5 active:scale-95 shadow-xs"
+            >
+              <Plus size={14} />
+              <span>Add Audit Note</span>
+            </Button>
           </div>
-        }
-        primaryAction={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsAddModalOpen(true)}
-            className="h-9 px-3.5 rounded-xl font-bold flex items-center gap-1.5 active:scale-95 shadow-xs"
-          >
-            <Plus size={14} />
-            <span>Add Audit Note</span>
-          </Button>
         }
       />
 
       {/* ── 2. Filter Bar: Quick Presets, Search & Dropdowns ── */}
       <div className="p-4 sm:px-6 lg:px-8 border-b border-[var(--color-divider)] bg-[var(--color-surface)]/50 space-y-3 shrink-0">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Quick Filter Preset Chips */}
+        {/* Quick Filter Preset Chips */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1">
             <button
               onClick={() => setActivePreset('all')}
@@ -791,59 +760,6 @@ const LogView: React.FC = () => {
               </button>
             )}
           </div>
-
-          {/* Search Input & Dropdowns */}
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            <div className="relative flex-1 sm:w-64">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search audit trail… (Press /)"
-                className="w-full h-9 pl-9 pr-8 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-semibold text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors shadow-2xs"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-            {/* Filter by Performer */}
-            {uniqueAssignees.length > 0 && (
-              <select
-                value={assigneeFilter}
-                onChange={e => setAssigneeFilter(e.target.value)}
-                aria-label="Filter by performer"
-                className="h-9 px-2.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] cursor-pointer"
-              >
-                <option value="all">All Performers ({uniqueAssignees.length})</option>
-                {uniqueAssignees.map(a => (
-                  <option key={a} value={a}>{a}</option>
-                ))}
-              </select>
-            )}
-
-            {/* Filter by Module */}
-            {uniqueModules.length > 0 && (
-              <select
-                value={moduleFilter}
-                onChange={e => setModuleFilter(e.target.value)}
-                aria-label="Filter by scope"
-                className="h-9 px-2.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] cursor-pointer"
-              >
-                <option value="all">All Scopes ({uniqueModules.length})</option>
-                {uniqueModules.map(m => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            )}
-          </div>
         </div>
       </div>
 
@@ -856,7 +772,89 @@ const LogView: React.FC = () => {
               data={pagination.paginatedItems}
               columns={columns}
               keyField="_id"
-              density="compact"
+              density={density}
+              onDensityChange={setDensity}
+              toolbarLeft={
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <div className="relative min-w-[130px] sm:min-w-[160px] max-w-xs">
+                    <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                      placeholder="Search audit trail… (/)"
+                      className="w-full h-7 sm:h-7.5 pl-7 pr-6 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-semibold text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors shadow-2xs"
+                    />
+                    {search && (
+                      <button
+                        onClick={() => setSearch('')}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                      >
+                        <X size={11} />
+                      </button>
+                    )}
+                  </div>
+
+                  {uniqueAssignees.length > 0 && (
+                    <select
+                      value={assigneeFilter}
+                      onChange={e => setAssigneeFilter(e.target.value)}
+                      aria-label="Filter by performer"
+                      className="h-7 sm:h-7.5 px-2 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] cursor-pointer max-w-[130px] truncate"
+                    >
+                      <option value="all">All Performers ({uniqueAssignees.length})</option>
+                      {uniqueAssignees.map(a => (
+                        <option key={a} value={a}>{a}</option>
+                      ))}
+                    </select>
+                  )}
+
+                  {uniqueModules.length > 0 && (
+                    <select
+                      value={moduleFilter}
+                      onChange={e => setModuleFilter(e.target.value)}
+                      aria-label="Filter by scope"
+                      className="h-7 sm:h-7.5 px-2 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] cursor-pointer max-w-[120px] truncate"
+                    >
+                      <option value="all">All Scopes ({uniqueModules.length})</option>
+                      {uniqueModules.map(m => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              }
+              toolbarRight={
+                <div className="flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                  <button
+                    onClick={() => handleSetViewMode('table')}
+                    title="Linear-Grade Enterprise Audit Table"
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer",
+                      ((viewMode as string) === 'table')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold"
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                  >
+                    <Table size={13} />
+                    <span className="hidden sm:inline">Grid</span>
+                  </button>
+                  <button
+                    onClick={() => handleSetViewMode('stream')}
+                    title="Chronological Timeline Stream"
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer",
+                      ((viewMode as string) === 'stream')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold"
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                  >
+                    <LayoutList size={13} />
+                    <span className="hidden sm:inline">Timeline</span>
+                  </button>
+                </div>
+              }
               stickyFirstColumn={true}
               sortField={sortField}
               sortAsc={sortAsc}
@@ -889,7 +887,88 @@ const LogView: React.FC = () => {
           </div>
         ) : (
           /* ── 3B. Chronological Timeline Stream Mode ── */
-          <div className="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8 space-y-10">
+          <div className="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8 space-y-6">
+            {/* Stream View Consolidated Toolbar */}
+            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-xs flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap flex-1">
+                <div className="relative flex-1 sm:w-64 max-w-xs">
+                  <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Search audit trail… (/)"
+                    className="w-full h-8 pl-8 pr-7 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-semibold text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors shadow-2xs"
+                  />
+                  {search && (
+                    <button
+                      onClick={() => setSearch('')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+
+                {uniqueAssignees.length > 0 && (
+                  <select
+                    value={assigneeFilter}
+                    onChange={e => setAssigneeFilter(e.target.value)}
+                    aria-label="Filter by performer"
+                    className="h-8 px-2.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] cursor-pointer"
+                  >
+                    <option value="all">All Performers ({uniqueAssignees.length})</option>
+                    {uniqueAssignees.map(a => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                )}
+
+                {uniqueModules.length > 0 && (
+                  <select
+                    value={moduleFilter}
+                    onChange={e => setModuleFilter(e.target.value)}
+                    aria-label="Filter by scope"
+                    className="h-8 px-2.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] cursor-pointer"
+                  >
+                    <option value="all">All Scopes ({uniqueModules.length})</option>
+                    {uniqueModules.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div className="flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                <button
+                  onClick={() => handleSetViewMode('table')}
+                  title="Linear-Grade Enterprise Audit Table"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer",
+                    ((viewMode as string) === 'table')
+                      ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <Table size={13} />
+                  <span className="hidden sm:inline">Grid</span>
+                </button>
+                <button
+                  onClick={() => handleSetViewMode('stream')}
+                  title="Chronological Timeline Stream"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer",
+                    ((viewMode as string) === 'stream')
+                      ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <LayoutList size={13} />
+                  <span className="hidden sm:inline">Timeline</span>
+                </button>
+              </div>
+            </div>
             <div className="w-full space-y-10">
               {(Object.entries(groupedLogs) as [string, IndexedLogEntry[]][]).map(([date, entries]) => (
                 <div key={date} className="relative">

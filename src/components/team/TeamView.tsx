@@ -1146,27 +1146,27 @@ const TeamView: React.FC = () => {
         icon={Users}
         title="Team Hub"
         subtitle={`${members.length} Active Engineers`}
-        actions={
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => setView('capacity')} 
-            className="h-9 px-3 rounded-xl flex items-center gap-1.5 font-semibold text-xs cursor-pointer active:scale-95 shadow-2xs"
-          >
-            <BarChart2 size={14} />
-            <span>Capacity</span>
-          </Button>
-        }
         primaryAction={
-          <Button 
-            variant="primary" 
-            size="sm" 
-            onClick={handleOpenAddModal} 
-            className="h-9 px-4 rounded-xl flex items-center gap-1.5 font-bold text-xs shadow-xs cursor-pointer active:scale-95"
-          >
-            <UserPlus size={15} />
-            <span>Add Member</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => setView('capacity')} 
+              className="h-9 px-3 rounded-xl flex items-center gap-1.5 font-semibold text-xs cursor-pointer active:scale-95 shadow-2xs"
+            >
+              <BarChart2 size={14} />
+              <span>Capacity</span>
+            </Button>
+            <Button 
+              variant="primary" 
+              size="sm" 
+              onClick={handleOpenAddModal} 
+              className="h-9 px-4 rounded-xl flex items-center gap-1.5 font-bold text-xs shadow-xs cursor-pointer active:scale-95"
+            >
+              <UserPlus size={15} />
+              <span>Add Member</span>
+            </Button>
+          </div>
         }
       />
 
@@ -1527,136 +1527,112 @@ const TeamView: React.FC = () => {
             </div>
           </div>
 
-          {/* Controls Bar: Search, View Mode Toggles, Role/Status Filters */}
-          <div className="bg-[var(--color-surface)] p-4 rounded-2xl border border-[var(--color-divider)] shadow-xs space-y-3 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-4">
-            
-            {/* Left: View Mode Toggles */}
-            <div className="flex items-center gap-1 bg-[var(--color-surface-2)] p-1 rounded-xl shrink-0">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={clsx(
-                  "px-3 py-1.5 min-h-[36px] flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
-                  viewMode === 'grid' 
-                    ? "bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] shadow-sm" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Cards Grid View"
-              >
-                <LayoutGrid size={13} />
-                <span>Cards</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={clsx(
-                  "px-3 py-1.5 min-h-[36px] flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
-                  viewMode === 'list' 
-                    ? "bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] shadow-sm" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Table List View"
-              >
-                <List size={13} />
-                <span>Table</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('compact')}
-                className={clsx(
-                  "px-3 py-1.5 min-h-[36px] flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
-                  viewMode === 'compact' 
-                    ? "bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] shadow-sm" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Avatar Roster View"
-              >
-                <AlignJustify size={13} />
-                <span>Roster</span>
-              </button>
-            </div>
+          {/* Controls Bar for Grid / Roster Views (In List View, this is consolidated directly in DataTable) */}
+          {((viewMode as string) !== 'list') && (
+            <div className="bg-[var(--color-surface)] p-3.5 rounded-2xl border border-[var(--color-divider)] shadow-xs flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="h-8 px-2.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)] rounded-xl text-xs font-semibold focus:outline-none cursor-pointer max-w-[150px] truncate"
+                  aria-label="Filter by team role"
+                >
+                  <option value="all">All Roles ({members.length})</option>
+                  {distinctRoles.map(role => (
+                    <option key={role} value={role}>{role}</option>
+                  ))}
+                </select>
 
-            {/* Table Density Switcher (Visible in List View) */}
-            {viewMode === 'list' && (
-              <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-                <button
-                  type="button"
-                  onClick={() => setTableDensity('compact')}
-                  className={clsx(
-                    "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                    tableDensity === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                  )}
-                  title="Compact Table Density"
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="h-8 px-2.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)] rounded-xl text-xs font-semibold focus:outline-none cursor-pointer"
+                  aria-label="Filter by member status"
                 >
-                  Compact
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTableDensity('comfortable')}
-                  className={clsx(
-                    "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                    tableDensity === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
+                  <option value="all">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="On Leave">On Leave</option>
+                  <option value="Serving Notice Period">Notice Period</option>
+                  <option value="Other Assignment">Other Assignment</option>
+                  <option value="Departed">Departed</option>
+                </select>
+
+                <div className="relative flex-1 max-w-xs min-w-[140px]">
+                  <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search member, skill... (/)"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full h-8 pl-8 pr-7 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs text-[var(--color-text)] placeholder-[var(--color-text-faint)] focus:outline-none focus:border-[var(--color-primary-hex)] transition-all"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
+                      aria-label="Clear search"
+                    >
+                      <X size={12} />
+                    </button>
                   )}
-                  title="Comfortable Table Density"
-                >
-                  Comfortable
-                </button>
+                </div>
               </div>
-            )}
 
-            {/* Middle: Role & Status Filters */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="h-9 px-3 bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)] rounded-xl text-xs font-semibold focus:outline-none cursor-pointer"
-                aria-label="Filter by team role"
-              >
-                <option value="all">All Roles ({members.length})</option>
-                {distinctRoles.map(role => (
-                  <option key={role} value={role}>{role}</option>
-                ))}
-              </select>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-[var(--color-text-muted)] hidden md:inline">
+                  Showing <strong>{filteredMembers.length}</strong> of {members.length} members
+                </span>
 
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-9 px-3 bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)] rounded-xl text-xs font-semibold focus:outline-none cursor-pointer"
-                aria-label="Filter by member status"
-              >
-                <option value="all">All Statuses</option>
-                <option value="Active">Active</option>
-                <option value="On Leave">On Leave</option>
-                <option value="Serving Notice Period">Notice Period</option>
-                <option value="Other Assignment">Other Assignment</option>
-                <option value="Departed">Departed</option>
-              </select>
+                {/* View Mode Toggles */}
+                <div className="flex items-center gap-0.5 bg-[var(--color-surface-2)] p-0.5 rounded-xl border border-[var(--color-divider)] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] flex items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
+                      ((viewMode as string) === 'grid')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" 
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Cards Grid View"
+                  >
+                    <LayoutGrid size={13} />
+                    <span>Cards</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] flex items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
+                      ((viewMode as string) === 'list')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" 
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Table List View"
+                  >
+                    <List size={13} />
+                    <span>Table</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('compact')}
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] flex items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
+                      ((viewMode as string) === 'compact')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" 
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Avatar Roster View"
+                  >
+                    <AlignJustify size={13} />
+                    <span>Roster</span>
+                  </button>
+                </div>
+              </div>
             </div>
-
-            {/* Right: Live Search Input */}
-            <div className="relative flex-1 lg:max-w-xs">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search member, skill, role, ID... (/)"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-9 pl-9 pr-8 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs text-[var(--color-text)] placeholder-[var(--color-text-faint)] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary-hex)] transition-all"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-          </div>
+          )}
 
           {/* VIEW MODE 1: GRID VIEW (Expanded Rich Cards) */}
           {viewMode === 'grid' && (
@@ -1884,6 +1860,104 @@ const TeamView: React.FC = () => {
               pagination={pagination}
               itemLabel="members"
               density={tableDensity}
+              onDensityChange={setTableDensity}
+              toolbarLeft={
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <select
+                    value={roleFilter}
+                    onChange={(e) => setRoleFilter(e.target.value)}
+                    className="h-7 sm:h-7.5 px-2 bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)] rounded-lg text-xs font-semibold focus:outline-none cursor-pointer max-w-[130px] truncate"
+                    aria-label="Filter by team role"
+                  >
+                    <option value="all">All Roles ({members.length})</option>
+                    {distinctRoles.map(role => (
+                      <option key={role} value={role}>{role}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="h-7 sm:h-7.5 px-2 bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)] rounded-lg text-xs font-semibold focus:outline-none cursor-pointer"
+                    aria-label="Filter by member status"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="On Leave">On Leave</option>
+                    <option value="Serving Notice Period">Notice Period</option>
+                    <option value="Other Assignment">Other Assignment</option>
+                    <option value="Departed">Departed</option>
+                  </select>
+
+                  <div className="relative min-w-[130px] sm:min-w-[160px] max-w-xs">
+                    <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      placeholder="Search member... (/)"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full h-7 sm:h-7.5 pl-7 pr-6 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs text-[var(--color-text)] placeholder-[var(--color-text-faint)] focus:outline-none focus:border-[var(--color-primary-hex)] transition-all"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
+                        aria-label="Clear search"
+                      >
+                        <X size={11} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              }
+              toolbarRight={
+                <div className="flex items-center gap-0.5 bg-[var(--color-surface-2)] p-0.5 rounded-xl border border-[var(--color-divider)] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] flex items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
+                      ((viewMode as string) === 'grid')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" 
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Cards Grid View"
+                  >
+                    <LayoutGrid size={13} />
+                    <span>Cards</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] flex items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
+                      ((viewMode as string) === 'list')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" 
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Table List View"
+                  >
+                    <List size={13} />
+                    <span>Table</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('compact')}
+                    className={clsx(
+                      "px-2.5 py-1 min-h-[28px] flex items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-95",
+                      ((viewMode as string) === 'compact')
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" 
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Avatar Roster View"
+                  >
+                    <AlignJustify size={13} />
+                    <span>Roster</span>
+                  </button>
+                </div>
+              }
               minWidth="w-full"
               stickyFirstColumn={true}
               onRowClick={(m) => setPeekMemberId(m.id)}

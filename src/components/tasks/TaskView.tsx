@@ -113,134 +113,11 @@ const TaskView: React.FC<TaskViewProps> = ({ initialMode }) => {
 
   return (
     <MotionPage className="flex flex-col h-full bg-[var(--color-bg)] overflow-hidden">
-      {/* Unified Tier 2 Command Bar: Title + Filters + View Modes + Actions */}
+      {/* Streamlined Command Bar: Title + Breadcrumb + Primary Actions */}
       <PageHeader
         icon={ListTodo}
         title="Project Tasks Matrix"
         subtitle={`${state.tasks.length} Total Tasks • ${state.tasks.filter(t => t.status === 'Completed').length} Done`}
-        actions={
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-fade-x py-0.5 max-w-full">
-            {/* Quick Filters (Active in Grid mode) */}
-            {viewMode === 'grid' && (
-              <div className="flex items-center gap-1.5 flex-nowrap md:flex-wrap">
-                {/* Module Filter */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                  <Layers size={13} className="text-[var(--color-text-faint)]" />
-                  <select
-                    value={selectedModule}
-                    onChange={e => setSelectedModule(e.target.value)}
-                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[130px] truncate"
-                    aria-label="Filter by module"
-                  >
-                    <option value="all">All Modules ({modules.length})</option>
-                    {modules.map(m => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Release Filter */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                  <Flag size={13} className="text-[var(--color-text-faint)]" />
-                  <select
-                    value={selectedRelease}
-                    onChange={e => setSelectedRelease(e.target.value)}
-                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
-                    aria-label="Filter by release"
-                  >
-                    <option value="all">All Releases</option>
-                    {releases.map(r => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Toggle Inline Filters */}
-                <button
-                  onClick={() => setShowInlineFilters(!showInlineFilters)}
-                  className={clsx(
-                    "px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer min-h-[34px]",
-                    showInlineFilters 
-                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30"
-                      : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
-                  )}
-                  title="Toggle column header filter row"
-                >
-                  <Filter size={13} />
-                  <span className="hidden md:inline">{showInlineFilters ? 'Filters Visible' : 'Show Filters'}</span>
-                </button>
-
-                {/* Density Toggle */}
-                <div className="hidden xl:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-                  <button
-                    onClick={() => setDensity('compact')}
-                    className={clsx(
-                      "px-2 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                      density === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)]"
-                    )}
-                  >
-                    Compact
-                  </button>
-                  <button
-                    onClick={() => setDensity('comfortable')}
-                    className={clsx(
-                      "px-2 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                      density === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)]"
-                    )}
-                  >
-                    Comfortable
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* View Mode Toggle: Grid | Board | Timeline */}
-            <div className="inline-flex items-center p-1 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl gap-1">
-              <button 
-                onClick={() => handleSetViewMode('grid')}
-                className={clsx(
-                  "min-h-[34px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-95 cursor-pointer",
-                  viewMode === 'grid' 
-                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-sm border border-[var(--color-divider)]" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Grid Matrix View"
-                aria-label="Grid Matrix View"
-              >
-                <LayoutGrid size={14} />
-                <span className="hidden sm:inline">Grid</span>
-              </button>
-              <button 
-                onClick={() => handleSetViewMode('board')}
-                className={clsx(
-                  "min-h-[34px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-95 cursor-pointer",
-                  viewMode === 'board' 
-                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-sm border border-[var(--color-divider)]" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Kanban Board View"
-                aria-label="Kanban Board View"
-              >
-                <Kanban size={14} />
-                <span className="hidden sm:inline">Board</span>
-              </button>
-              <button 
-                onClick={() => handleSetViewMode('timeline')}
-                className={clsx(
-                  "min-h-[34px] px-2.5 sm:px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 active:scale-95 cursor-pointer",
-                  viewMode === 'timeline' 
-                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-sm border border-[var(--color-divider)]" 
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Timeline Gantt View"
-                aria-label="Timeline Gantt View"
-              >
-                <GanttChart size={14} />
-                <span className="hidden sm:inline">Timeline</span>
-              </button>
-            </div>
-          </div>
-        }
         primaryAction={
           canCreate ? (
             <Button variant="primary" size="sm" onClick={handleAddNewTask} className="h-9 font-bold active:scale-95 px-2.5 sm:px-3 shadow-xs">
@@ -348,14 +225,156 @@ const TaskView: React.FC<TaskViewProps> = ({ initialMode }) => {
              setShowInlineFilters={setShowInlineFilters}
              density={density}
              setDensity={setDensity}
+             viewMode={viewMode}
+             onViewModeChange={handleSetViewMode}
              hideToolbar={true}
            />
         )}
         {viewMode === 'board' && (
-           <BoardView onEditTask={handleEditTask} />
+           <div className="space-y-4">
+             <div className="px-3 py-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+               <div className="flex items-center gap-2 flex-wrap">
+                 <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono">
+                   {taskTelemetry.total} tasks
+                 </span>
+                 <div className="flex items-center gap-1.5 sm:ml-2 sm:pl-2 sm:border-l sm:border-[var(--color-divider)]/70">
+                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                     <Layers size={12} className="text-[var(--color-text-faint)]" />
+                     <select
+                       value={selectedModule}
+                       onChange={e => setSelectedModule(e.target.value)}
+                       className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[130px] truncate"
+                       aria-label="Filter by module"
+                     >
+                       <option value="all">All Modules ({modules.length})</option>
+                       {modules.map(m => (
+                         <option key={m} value={m}>{m}</option>
+                       ))}
+                     </select>
+                   </div>
+                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                     <Flag size={12} className="text-[var(--color-text-faint)]" />
+                     <select
+                       value={selectedRelease}
+                       onChange={e => setSelectedRelease(e.target.value)}
+                       className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[110px] truncate"
+                       aria-label="Filter by release"
+                     >
+                       <option value="all">All Releases</option>
+                       {releases.map(r => (
+                         <option key={r} value={r}>{r}</option>
+                       ))}
+                     </select>
+                   </div>
+                 </div>
+               </div>
+
+               <div className="inline-flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg gap-0.5 ml-auto">
+                 <button
+                   type="button"
+                   onClick={() => handleSetViewMode('grid')}
+                   className="px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                   title="Grid Matrix View"
+                 >
+                   <LayoutGrid size={13} />
+                   <span className="hidden sm:inline">Grid</span>
+                 </button>
+                 <button
+                   type="button"
+                   onClick={() => handleSetViewMode('board')}
+                   className="px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                   title="Kanban Board View"
+                 >
+                   <Kanban size={13} />
+                   <span className="hidden sm:inline">Board</span>
+                 </button>
+                 <button
+                   type="button"
+                   onClick={() => handleSetViewMode('timeline')}
+                   className="px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                   title="Timeline Gantt View"
+                 >
+                   <GanttChart size={13} />
+                   <span className="hidden sm:inline">Timeline</span>
+                 </button>
+               </div>
+             </div>
+             <BoardView onEditTask={handleEditTask} />
+           </div>
         )}
         {viewMode === 'timeline' && (
-           <TimelineView embedded={true} />
+           <div className="h-full flex flex-col">
+             <div className="px-4 py-2 bg-[var(--color-surface)] border-b border-[var(--color-divider)] flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+               <div className="flex items-center gap-2">
+                 <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono">
+                   {taskTelemetry.total} tasks
+                 </span>
+                 <div className="flex items-center gap-1.5 ml-2 pl-2 border-l border-[var(--color-divider)]">
+                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                     <Layers size={12} className="text-[var(--color-text-faint)]" />
+                     <select
+                       value={selectedModule}
+                       onChange={e => setSelectedModule(e.target.value)}
+                       className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[130px] truncate"
+                       aria-label="Filter by module"
+                     >
+                       <option value="all">All Modules ({modules.length})</option>
+                       {modules.map(m => (
+                         <option key={m} value={m}>{m}</option>
+                       ))}
+                     </select>
+                   </div>
+                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                     <Flag size={12} className="text-[var(--color-text-faint)]" />
+                     <select
+                       value={selectedRelease}
+                       onChange={e => setSelectedRelease(e.target.value)}
+                       className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[110px] truncate"
+                       aria-label="Filter by release"
+                     >
+                       <option value="all">All Releases</option>
+                       {releases.map(r => (
+                         <option key={r} value={r}>{r}</option>
+                       ))}
+                     </select>
+                   </div>
+                 </div>
+               </div>
+
+               <div className="inline-flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg gap-0.5 ml-auto">
+                 <button
+                   type="button"
+                   onClick={() => handleSetViewMode('grid')}
+                   className="px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                   title="Grid Matrix View"
+                 >
+                   <LayoutGrid size={13} />
+                   <span className="hidden sm:inline">Grid</span>
+                 </button>
+                 <button
+                   type="button"
+                   onClick={() => handleSetViewMode('board')}
+                   className="px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                   title="Kanban Board View"
+                 >
+                   <Kanban size={13} />
+                   <span className="hidden sm:inline">Board</span>
+                 </button>
+                 <button
+                   type="button"
+                   onClick={() => handleSetViewMode('timeline')}
+                   className="px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                   title="Timeline Gantt View"
+                 >
+                   <GanttChart size={13} />
+                   <span className="hidden sm:inline">Timeline</span>
+                 </button>
+               </div>
+             </div>
+             <div className="flex-1 min-h-0">
+               <TimelineView embedded={true} />
+             </div>
+           </div>
         )}
       </div>
 

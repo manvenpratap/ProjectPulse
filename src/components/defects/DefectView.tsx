@@ -818,132 +818,6 @@ const DefectView: React.FC = () => {
         icon={Bug}
         title="Defect Workshop & Quality Matrix"
         subtitle={`${state.defects.length} Total Issues • ${state.defects.filter(d => d.status === DefectStatus.NEW).length} Unaddressed • ${state.defects.filter(d => d.severity?.startsWith('S1')).length} Critical (S1)`}
-        actions={
-          <div className="flex flex-nowrap md:flex-wrap items-center gap-2">
-            {/* Quick Filters */}
-            <div className="flex items-center gap-1.5 flex-nowrap md:flex-wrap">
-              {/* Quick Status */}
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                <span className="text-[var(--color-text-faint)] font-bold text-[11px]">Status:</span>
-                <select
-                  value={filterStatus}
-                  onChange={e => setFilterStatus(e.target.value)}
-                  className="bg-transparent font-bold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
-                  aria-label="Filter by status"
-                >
-                  <option value="all">All Statuses</option>
-                  {Object.values(DefectStatus).map(s => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Quick Severity */}
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                <AlertCircle size={12} className="text-red-500 shrink-0" />
-                <select
-                  value={filterSeverity}
-                  onChange={e => setFilterSeverity(e.target.value)}
-                  className="bg-transparent font-bold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
-                  aria-label="Filter by severity"
-                >
-                  <option value="all">All Severities</option>
-                  {severities.map(s => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Toggle Inline Filters */}
-              {viewMode === 'table' && (
-                <button
-                  onClick={() => setShowInlineFilters(!showInlineFilters)}
-                  className={clsx(
-                    "px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer min-h-[34px]",
-                    showInlineFilters 
-                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30"
-                      : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
-                  )}
-                  title="Toggle column header filter row"
-                >
-                  <Filter size={13} />
-                  <span className="hidden md:inline">{showInlineFilters ? 'Filters Visible' : 'Show Filters'}</span>
-                </button>
-              )}
-
-              {/* Density Toggle (for table) */}
-              {viewMode === 'table' && (
-                <div className="hidden xl:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-                  <button
-                    onClick={() => setDensity('compact')}
-                    className={clsx(
-                      "px-2 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                      density === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)]"
-                    )}
-                  >
-                    Compact
-                  </button>
-                  <button
-                    onClick={() => setDensity('comfortable')}
-                    className={clsx(
-                      "px-2 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                      density === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)]"
-                    )}
-                  >
-                    Comfortable
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* View Switcher: Table Matrix vs Cards */}
-            <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl mr-0.5">
-              <button
-                onClick={() => setViewMode('table')}
-                aria-label="Table View"
-                className={clsx(
-                  "min-w-[34px] min-h-[34px] sm:min-w-0 p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'table' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <Columns size={13} />
-                <span className="hidden sm:inline">Matrix</span>
-              </button>
-              <button
-                onClick={() => setViewMode('cards')}
-                aria-label="Cards View"
-                className={clsx(
-                  "min-w-[34px] min-h-[34px] sm:min-w-0 p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'cards' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <LayoutGrid size={13} />
-                <span className="hidden sm:inline">Cards</span>
-              </button>
-            </div>
-
-            {/* Search */}
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-              <input 
-                ref={searchInputRef}
-                className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl pl-7 pr-2 py-1.5 text-xs outline-none focus:border-[var(--color-primary-hex)] w-20 sm:w-[140px] md:w-[170px] text-[var(--color-text)]"
-                placeholder="Search... (/)"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                aria-label="Search defects"
-              />
-              {search && (
-                <button 
-                  onClick={() => setSearch('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                >
-                  <X size={11} />
-                </button>
-              )}
-            </div>
-          </div>
-        }
         primaryAction={
           <Button variant="primary" size="sm" onClick={() => handleEdit(null)} className="h-9 px-2.5 sm:px-4 active:scale-95 shrink-0 font-bold shadow-xs">
             <Plus size={15} className="sm:mr-1.5" />
@@ -1131,7 +1005,99 @@ const DefectView: React.FC = () => {
             tableLabel="Defect Workshop & Quality Matrix"
             columnVisibilityStorageKey="pp_cols_v2_defects"
             density={density}
+            onDensityChange={setDensity}
             showInlineFilters={showInlineFilters}
+            onToggleInlineFilters={() => setShowInlineFilters(!showInlineFilters)}
+            toolbarLeft={
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Quick Status */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+                  <span className="text-[var(--color-text-faint)] font-bold text-[11px]">Status:</span>
+                  <select
+                    value={filterStatus}
+                    onChange={e => setFilterStatus(e.target.value)}
+                    className="bg-transparent font-bold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by status"
+                  >
+                    <option value="all">All Statuses</option>
+                    {Object.values(DefectStatus).map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Quick Severity */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+                  <AlertCircle size={12} className="text-red-500 shrink-0" />
+                  <select
+                    value={filterSeverity}
+                    onChange={e => setFilterSeverity(e.target.value)}
+                    className="bg-transparent font-bold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by severity"
+                  >
+                    <option value="all">All Severities</option>
+                    {severities.map(s => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Search */}
+                <div className="relative">
+                  <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
+                  <input 
+                    ref={searchInputRef}
+                    className="bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg pl-6 pr-2 py-0.5 text-xs outline-none focus:border-[var(--color-primary-hex)] w-24 sm:w-[130px] text-[var(--color-text)]"
+                    placeholder="Search... (/)"
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    aria-label="Search defects"
+                  />
+                  {search && (
+                    <button 
+                      onClick={() => setSearch('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                    >
+                      <X size={10} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            }
+            toolbarRight={
+              <div className="inline-flex items-center p-0.5 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  aria-label="Table View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'table'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Table View"
+                >
+                  <Columns size={13} />
+                  <span className="hidden sm:inline">Matrix</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  aria-label="Cards View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'cards'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Cards View"
+                >
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Cards</span>
+                </button>
+              </div>
+            }
             sortField={sortBy}
             sortAsc={sortAsc}
             onSort={(f) => handleSort(f as any)}
@@ -1234,6 +1200,99 @@ const DefectView: React.FC = () => {
         ) : (
           /* Cards View */
           <div className="space-y-4">
+            <div className="px-3 py-1.5 sm:py-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-mono text-[11px] text-[var(--color-text-faint)] whitespace-nowrap">
+                  {filteredDefects.length} defects
+                </span>
+                <div className="flex items-center gap-1.5 flex-wrap sm:ml-2 sm:pl-2 sm:border-l sm:border-[var(--color-divider)]/70">
+                  {/* Quick Status */}
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                    <span className="text-[var(--color-text-faint)] font-bold text-[11px]">Status:</span>
+                    <select
+                      value={filterStatus}
+                      onChange={e => setFilterStatus(e.target.value)}
+                      className="bg-transparent font-bold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                      aria-label="Filter by status"
+                    >
+                      <option value="all">All Statuses</option>
+                      {Object.values(DefectStatus).map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Quick Severity */}
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                    <AlertCircle size={12} className="text-red-500 shrink-0" />
+                    <select
+                      value={filterSeverity}
+                      onChange={e => setFilterSeverity(e.target.value)}
+                      className="bg-transparent font-bold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                      aria-label="Filter by severity"
+                    >
+                      <option value="all">All Severities</option>
+                      {severities.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Search */}
+                  <div className="relative">
+                    <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
+                    <input 
+                      className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg pl-6 pr-2 py-0.5 text-xs outline-none focus:border-[var(--color-primary-hex)] w-24 sm:w-[130px] text-[var(--color-text)]"
+                      placeholder="Search... (/)"
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                      aria-label="Search defects"
+                    />
+                    {search && (
+                      <button 
+                        onClick={() => setSearch('')}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                      >
+                        <X size={10} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg gap-0.5 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  aria-label="Table View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'table'
+                      ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Table View"
+                >
+                  <Columns size={13} />
+                  <span className="hidden sm:inline">Matrix</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  aria-label="Cards View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'cards'
+                      ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Cards View"
+                >
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Cards</span>
+                </button>
+              </div>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {pagination.paginatedItems.map((defect) => (
                 <div 

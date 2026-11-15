@@ -37,7 +37,7 @@ import PageHeader from '../shared/PageHeader';
 import Button from '../shared/Button';
 import Modal from '../shared/Modal';
 import SlideOverDrawer from '../shared/SlideOverDrawer';
-import { DataTable, ColumnDef } from '../shared/DataTable';
+import { DataTable, ColumnDef, DensityMode } from '../shared/DataTable';
 import { toast } from '../../utils/toast';
 import CollapsibleSummaryStrip from '../shared/CollapsibleSummaryStrip';
 import { nextRetroActionStatus } from '../../utils/stateMachines';
@@ -116,6 +116,8 @@ export const SprintRetroView: React.FC = () => {
       localStorage.setItem('pp_retro_view_mode', mode);
     } catch {}
   };
+
+  const [density, setDensity] = useState<DensityMode>('compact');
 
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [selectedSprint, setSelectedSprint] = useState<string>('Sprint 23');
@@ -550,31 +552,29 @@ export const SprintRetroView: React.FC = () => {
         icon={Smile}
         title="Sprint Retrospective"
         subtitle={selectedSprint}
-        actions={
+        primaryAction={
           <div className="flex items-center gap-2">
             <select
               value={selectedSprint}
               onChange={(e) => setSelectedSprint(e.target.value)}
-              className="h-9 px-2 sm:px-3 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-semibold text-[var(--color-text)] focus:outline-none cursor-pointer max-w-[105px] sm:max-w-none truncate"
+              className="h-9 px-2.5 sm:px-3 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-semibold text-[var(--color-text)] focus:outline-none cursor-pointer max-w-[110px] sm:max-w-none truncate"
               aria-label="Select sprint period"
             >
               <option value="Sprint 23">Sprint 23</option>
               <option value="Sprint 22">Sprint 22</option>
               <option value="Sprint 21">Sprint 21</option>
             </select>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsModalOpen(true)}
+              className="h-9 px-2.5 sm:px-4 active:scale-95 shrink-0 shadow-xs font-bold"
+            >
+              <Plus size={16} className="sm:mr-1.5" />
+              <span className="hidden sm:inline">Add Retro Item</span>
+              <span className="sm:hidden">Add</span>
+            </Button>
           </div>
-        }
-        primaryAction={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsModalOpen(true)}
-            className="h-9 px-2.5 sm:px-4 active:scale-95 shrink-0 shadow-xs font-bold"
-          >
-            <Plus size={16} className="sm:mr-1.5" />
-            <span className="hidden sm:inline">Add Retro Item</span>
-            <span className="sm:hidden">Add</span>
-          </Button>
         }
       />
 
@@ -640,114 +640,116 @@ export const SprintRetroView: React.FC = () => {
           </StaggerContainer>
         </CollapsibleSummaryStrip>
 
-        {/* Filter, Search & View Controls Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3 p-3 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-2xl shadow-sm">
-          {/* Search input with '/' shortcut */}
-          <div className="relative w-full md:w-80">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-            <input 
-              ref={searchInputRef}
-              type="search"
-              placeholder="Search feedback, observations, actions… (Press /)"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-8 text-xs bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl outline-none focus:border-[var(--color-primary-hex)] font-semibold transition-all focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]"
-              aria-label="Search retrospective items"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-0.5"
-                aria-label="Clear search"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {/* Category Filter Chips */}
-          <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            <button
-              data-filter-category="all"
-              onClick={() => setActiveCategoryFilter('all')}
-              className={clsx(
-                "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0",
-                activeCategoryFilter === 'all'
-                  ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
-                  : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
+        {/* Filter, Search & View Controls Bar (For Board View; in Table view, consolidated in DataTable) */}
+        {((viewMode as string) !== 'table') && (
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 p-3 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-2xl shadow-sm">
+            {/* Search input with '/' shortcut */}
+            <div className="relative w-full md:w-80">
+              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+              <input 
+                ref={searchInputRef}
+                type="search"
+                placeholder="Search feedback, observations, actions… (Press /)"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="w-full h-8 pl-8 pr-7 text-xs bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl outline-none focus:border-[var(--color-primary-hex)] font-semibold transition-all focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]"
+                aria-label="Search retrospective items"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-0.5"
+                  aria-label="Clear search"
+                >
+                  <X size={12} />
+                </button>
               )}
-            >
-              All ({counts.all})
-            </button>
-            {CATEGORIES.map(cat => (
+            </div>
+
+            {/* Category Filter Chips */}
+            <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-none">
               <button
-                key={cat.id}
-                data-filter-category={cat.id}
-                onClick={() => setActiveCategoryFilter(cat.id)}
+                data-filter-category="all"
+                onClick={() => setActiveCategoryFilter('all')}
                 className={clsx(
-                  "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1",
-                  activeCategoryFilter === cat.id
+                  "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0",
+                  activeCategoryFilter === 'all'
                     ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
                     : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
                 )}
               >
-                <span>{cat.label}</span>
-                <span className="text-[10px] opacity-75">({counts[cat.id as keyof typeof counts] || 0})</span>
+                All ({counts.all})
               </button>
-            ))}
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat.id}
+                  data-filter-category={cat.id}
+                  onClick={() => setActiveCategoryFilter(cat.id)}
+                  className={clsx(
+                    "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1",
+                    activeCategoryFilter === cat.id
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
+                      : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
+                  )}
+                >
+                  <span>{cat.label}</span>
+                  <span className="text-[10px] opacity-75">({counts[cat.id as keyof typeof counts] || 0})</span>
+                </button>
+              ))}
 
-            {(activeCategoryFilter !== 'all' || searchQuery) && (
-              <button
-                onClick={() => { setActiveCategoryFilter('all'); setSearchQuery(''); }}
-                className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer ml-1"
-              >
-                Reset
-              </button>
-            )}
-          </div>
+              {(activeCategoryFilter !== 'all' || searchQuery) && (
+                <button
+                  onClick={() => { setActiveCategoryFilter('all'); setSearchQuery(''); }}
+                  className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer ml-1"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
 
-          {/* Action & View Mode Toggle Buttons */}
-          <div className="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportCsv}
-              className="h-9 px-3 rounded-xl border-[var(--color-divider)] bg-[var(--color-surface-2)] font-bold text-xs"
-              title="Export retrospective to CSV"
-            >
-              <Download size={13} className="mr-1.5 text-[var(--color-primary-hex)]" />
-              <span>Export CSV</span>
-            </Button>
+            {/* Action & View Mode Toggle Buttons */}
+            <div className="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportCsv}
+                className="h-8 px-2.5 rounded-xl border-[var(--color-divider)] bg-[var(--color-surface-2)] font-bold text-xs"
+                title="Export retrospective to CSV"
+              >
+                <Download size={12} className="mr-1 text-[var(--color-primary-hex)]" />
+                <span>Export CSV</span>
+              </Button>
 
-            {/* View Mode Toggle */}
-            <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
-              <button
-                data-testid="toggle-retro-board"
-                onClick={() => handleToggleViewMode('board')}
-                className={clsx(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
-                  viewMode === 'board' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Feedback Board Grid"
-                aria-label="Board View"
-              >
-                <LayoutGrid size={15} />
-              </button>
-              <button
-                data-testid="toggle-retro-table"
-                onClick={() => handleToggleViewMode('table')}
-                className={clsx(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
-                  viewMode === 'table' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Linear-Grade Precision Table"
-                aria-label="Table View"
-              >
-                <Table2 size={15} />
-              </button>
+              {/* View Mode Toggle */}
+              <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
+                <button
+                  data-testid="toggle-retro-board"
+                  onClick={() => handleToggleViewMode('board')}
+                  className={clsx(
+                    "p-1.5 rounded-lg transition-all cursor-pointer",
+                    ((viewMode as string) === 'board') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Feedback Board Grid"
+                  aria-label="Board View"
+                >
+                  <LayoutGrid size={14} />
+                </button>
+                <button
+                  data-testid="toggle-retro-table"
+                  onClick={() => handleToggleViewMode('table')}
+                  className={clsx(
+                    "p-1.5 rounded-lg transition-all cursor-pointer",
+                    ((viewMode as string) === 'table') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Linear-Grade Precision Table"
+                  aria-label="Table View"
+                >
+                  <Table2 size={14} />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* ── MODE 1: LINEAR-GRADE PRECISION TABLE ── */}
         {viewMode === 'table' && (
@@ -765,6 +767,84 @@ export const SprintRetroView: React.FC = () => {
               stickyFirstColumn={true}
               enableColumnVisibility={true}
               columnVisibilityStorageKey="pp_retro_table_cols"
+              density={density}
+              onDensityChange={setDensity}
+              toolbarLeft={
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <div className="relative min-w-[130px] sm:min-w-[160px] max-w-xs">
+                    <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                    <input 
+                      ref={searchInputRef}
+                      type="search"
+                      placeholder="Search reflections… (/)"
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      className="w-full h-7 sm:h-7.5 pl-7 pr-6 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors"
+                    />
+                    {searchQuery && (
+                      <button
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                      >
+                        <X size={11} />
+                      </button>
+                    )}
+                  </div>
+
+                  <select
+                    value={activeCategoryFilter}
+                    onChange={(e) => setActiveCategoryFilter(e.target.value as any)}
+                    className="h-7 sm:h-7.5 px-2 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-semibold text-[var(--color-text)] outline-none cursor-pointer max-w-[130px] truncate"
+                    aria-label="Filter by retro category"
+                  >
+                    <option value="all">All Categories ({counts.all})</option>
+                    {CATEGORIES.map(cat => (
+                      <option key={cat.id} value={cat.id}>{cat.label} ({counts[cat.id as keyof typeof counts] || 0})</option>
+                    ))}
+                  </select>
+                </div>
+              }
+              toolbarRight={
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportCsv}
+                    className="h-7 px-2 rounded-lg border-[var(--color-divider)] bg-[var(--color-surface-2)] font-bold text-xs"
+                    title="Export retrospective to CSV"
+                  >
+                    <Download size={11} className="mr-1 text-[var(--color-primary-hex)]" />
+                    <span className="hidden sm:inline">Export CSV</span>
+                  </Button>
+
+                  <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
+                    <button
+                      data-testid="toggle-retro-board"
+                      onClick={() => handleToggleViewMode('board')}
+                      className={clsx(
+                        "p-1.5 rounded-lg transition-all cursor-pointer",
+                        ((viewMode as string) === 'board') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                      )}
+                      title="Feedback Board Grid"
+                      aria-label="Board View"
+                    >
+                      <LayoutGrid size={13} />
+                    </button>
+                    <button
+                      data-testid="toggle-retro-table"
+                      onClick={() => handleToggleViewMode('table')}
+                      className={clsx(
+                        "p-1.5 rounded-lg transition-all cursor-pointer",
+                        ((viewMode as string) === 'table') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                      )}
+                      title="Linear-Grade Precision Table"
+                      aria-label="Table View"
+                    >
+                      <Table2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              }
               emptyTitle="No retrospective items found"
               emptyMessage={searchQuery || activeCategoryFilter !== 'all' ? "Try clearing your active filters or search terms." : "Start logging sprint wins, areas for growth, and continuous action commitments."}
               emptyAction={

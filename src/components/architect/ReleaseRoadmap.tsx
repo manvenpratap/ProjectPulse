@@ -631,154 +631,244 @@ export const ReleaseRoadmap: React.FC = () => {
           </StaggerContainer>
         </CollapsibleSummaryStrip>
 
-        {/* Filter, Search & View Controls Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3 p-3 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-2xl shadow-sm">
-          {/* Search input with '/' shortcut */}
-          <div className="relative w-full md:w-80">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-            <input 
-              ref={searchInputRef}
-              type="search"
-              placeholder="Search release versions… (Press /)"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-8 text-xs bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl outline-none focus:border-[var(--color-primary-hex)] font-semibold transition-all focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]"
-              aria-label="Search release versions"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-0.5"
-                aria-label="Clear search"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {/* Preset Filter Chips */}
-          <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            <button
-              data-filter-status="all"
-              onClick={() => setFilterStatus('all')}
-              className={clsx(
-                "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0",
-                filterStatus === 'all'
-                  ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
-                  : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
-              )}
-            >
-              All ({totalReleases})
-            </button>
-            {(['Active', 'Planned', 'Released'] as const).map(st => {
-              const count = st === 'Active' ? activeReleases : st === 'Planned' ? plannedReleases : releasedReleases;
-              return (
-                <button
-                  key={st}
-                  data-filter-status={st}
-                  onClick={() => setFilterStatus(st)}
-                  className={clsx(
-                    "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1",
-                    filterStatus === st
-                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
-                      : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
-                  )}
-                >
-                  <span>{st}</span>
-                  <span className="text-[10px] opacity-75">({count})</span>
-                </button>
-              );
-            })}
-
-            {(filterStatus !== 'all' || searchQuery) && (
-              <button
-                onClick={() => { setFilterStatus('all'); setSearchQuery(''); }}
-                className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer ml-1"
-              >
-                Reset
-              </button>
-            )}
-          </div>
-
-          {/* Action & View Toggle Buttons */}
-          <div className="flex items-center gap-2 shrink-0 w-full md:w-auto justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportCsv}
-              className="h-9 px-3 rounded-xl border-[var(--color-divider)] bg-[var(--color-surface-2)] font-bold text-xs"
-              title="Export releases to CSV"
-            >
-              <Download size={13} className="mr-1.5 text-[var(--color-primary-hex)]" />
-              <span>Export CSV</span>
-            </Button>
-
-            {/* View Mode Toggle */}
-            <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
-              <button
-                data-testid="toggle-view-table"
-                onClick={() => handleToggleViewMode('table')}
-                className={clsx(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
-                  viewMode === 'table' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Linear-Grade Precision Table"
-                aria-label="Table View"
-              >
-                <Table2 size={15} />
-              </button>
-              <button
-                data-testid="toggle-view-cards"
-                onClick={() => handleToggleViewMode('cards')}
-                className={clsx(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
-                  viewMode === 'cards' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Milestone Bento Cards Grid"
-                aria-label="Cards View"
-              >
-                <LayoutGrid size={15} />
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* ── MODE 1: LINEAR-GRADE PRECISION TABLE ── */}
         {viewMode === 'table' && (
-          <div className="card overflow-hidden border border-[var(--color-divider)] shadow-sm">
-            <DataTable<Release>
-              data={filteredReleases}
-              columns={columns}
-              keyField="id"
-              selectable={true}
-              selectedIds={selectedReleaseIds}
-              onToggleSelect={(id) => handleToggleSelect(id)}
-              onToggleSelectAll={handleToggleSelectAll}
-              isAllSelected={selectedReleaseIds.size === filteredReleases.length && filteredReleases.length > 0}
-              showRowNumbers={true}
-              stickyFirstColumn={true}
-              enableColumnVisibility={true}
-              columnVisibilityStorageKey="pp_release_table_cols"
-              emptyTitle="No release versions found"
-              emptyMessage={searchQuery || filterStatus !== 'all' ? "Try clearing your active filters or search terms." : "Add a new release cycle to align tasks, deliveries, and roadmap schedules."}
-              emptyAction={
-                searchQuery || filterStatus !== 'all' ? (
-                  <Button variant="outline" size="sm" onClick={() => { setSearchQuery(''); setFilterStatus('all'); }}>
-                    <RefreshCw size={13} className="mr-1.5" /> Clear Filters
-                  </Button>
-                ) : (
-                  <Button variant="primary" size="sm" onClick={openAddModal}>
-                    <Plus size={14} className="mr-1.5" /> Add Release Version
-                  </Button>
-                )
-              }
-            />
-          </div>
+          <DataTable<Release>
+            data={filteredReleases}
+            columns={columns}
+            keyField="id"
+            selectable={true}
+            selectedIds={selectedReleaseIds}
+            onToggleSelect={(id) => handleToggleSelect(id)}
+            onToggleSelectAll={handleToggleSelectAll}
+            isAllSelected={selectedReleaseIds.size === filteredReleases.length && filteredReleases.length > 0}
+            showRowNumbers={true}
+            stickyFirstColumn={true}
+            enableColumnVisibility={true}
+            columnVisibilityStorageKey="pp_release_table_cols"
+            tableLabel="Release Milestones"
+            itemLabel="versions"
+            toolbarLeft={
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Search */}
+                <div className="relative">
+                  <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
+                  <input 
+                    ref={searchInputRef}
+                    type="search"
+                    placeholder="Search releases… (/)"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    className="w-24 sm:w-44 h-7 pl-7 pr-6 text-xs bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg outline-none focus:border-[var(--color-primary-hex)] font-semibold text-[var(--color-text)]"
+                    aria-label="Search release versions"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-0.5 cursor-pointer"
+                      aria-label="Clear search"
+                    >
+                      <X size={10} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Status Filters */}
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setFilterStatus('all')}
+                    className={clsx(
+                      "px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer",
+                      filterStatus === 'all'
+                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
+                        : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface)]"
+                    )}
+                  >
+                    All ({totalReleases})
+                  </button>
+                  {(['Active', 'Planned', 'Released'] as const).map(st => {
+                    const count = st === 'Active' ? activeReleases : st === 'Planned' ? plannedReleases : releasedReleases;
+                    return (
+                      <button
+                        key={st}
+                        onClick={() => setFilterStatus(st)}
+                        className={clsx(
+                          "px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1",
+                          filterStatus === st
+                            ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
+                            : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface)]"
+                        )}
+                      >
+                        <span>{st}</span>
+                        <span className="text-[10px] opacity-75">({count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            }
+            toolbarRight={
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={handleExportCsv}
+                  className="px-2 py-1 min-h-[26px] rounded-md border border-[var(--color-divider)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-offset)] font-bold text-[11px] text-[var(--color-text)] flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Export releases to CSV"
+                >
+                  <Download size={12} className="text-[var(--color-primary-hex)]" />
+                  <span className="hidden sm:inline">CSV</span>
+                </button>
+                <div className="inline-flex items-center p-0.5 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg gap-0.5">
+                  <button
+                    data-testid="toggle-view-table"
+                    onClick={() => handleToggleViewMode('table')}
+                    className={clsx(
+                      "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                      (viewMode as string) === 'table'
+                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Linear-Grade Precision Table"
+                    aria-label="Table View"
+                  >
+                    <Table2 size={13} />
+                    <span className="hidden sm:inline">Table</span>
+                  </button>
+                  <button
+                    data-testid="toggle-view-cards"
+                    onClick={() => handleToggleViewMode('cards')}
+                    className={clsx(
+                      "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                      (viewMode as string) === 'cards'
+                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Milestone Bento Cards Grid"
+                    aria-label="Cards View"
+                  >
+                    <LayoutGrid size={13} />
+                    <span className="hidden sm:inline">Cards</span>
+                  </button>
+                </div>
+              </div>
+            }
+            emptyTitle="No release versions found"
+            emptyMessage={searchQuery || filterStatus !== 'all' ? "Try clearing your active filters or search terms." : "Add a new release cycle to align tasks, deliveries, and roadmap schedules."}
+            emptyAction={
+              searchQuery || filterStatus !== 'all' ? (
+                <Button variant="outline" size="sm" onClick={() => { setSearchQuery(''); setFilterStatus('all'); }}>
+                  <RefreshCw size={13} className="mr-1.5" /> Clear Filters
+                </Button>
+              ) : (
+                <Button variant="primary" size="sm" onClick={openAddModal}>
+                  <Plus size={14} className="mr-1.5" /> Add Release Version
+                </Button>
+              )
+            }
+          />
         )}
 
         {/* ── MODE 2: MILESTONE BENTO CARDS GRID ── */}
         {viewMode === 'cards' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-4">
+            <div className="px-3 py-1.5 sm:py-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Search */}
+                <div className="relative">
+                  <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
+                  <input 
+                    type="search"
+                    placeholder="Search releases… (/)"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    className="w-24 sm:w-44 h-7 pl-7 pr-6 text-xs bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg outline-none focus:border-[var(--color-primary-hex)] font-semibold text-[var(--color-text)]"
+                    aria-label="Search release versions"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-0.5 cursor-pointer"
+                      aria-label="Clear search"
+                    >
+                      <X size={10} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Status Filters */}
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setFilterStatus('all')}
+                    className={clsx(
+                      "px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer",
+                      filterStatus === 'all'
+                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
+                        : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
+                    )}
+                  >
+                    All ({totalReleases})
+                  </button>
+                  {(['Active', 'Planned', 'Released'] as const).map(st => {
+                    const count = st === 'Active' ? activeReleases : st === 'Planned' ? plannedReleases : releasedReleases;
+                    return (
+                      <button
+                        key={st}
+                        onClick={() => setFilterStatus(st)}
+                        className={clsx(
+                          "px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1",
+                          filterStatus === st
+                            ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]"
+                            : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)]"
+                        )}
+                      >
+                        <span>{st}</span>
+                        <span className="text-[10px] opacity-75">({count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 ml-auto">
+                <button
+                  onClick={handleExportCsv}
+                  className="px-2 py-1 min-h-[26px] rounded-md border border-[var(--color-divider)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-offset)] font-bold text-[11px] text-[var(--color-text)] flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Export releases to CSV"
+                >
+                  <Download size={12} className="text-[var(--color-primary-hex)]" />
+                  <span className="hidden sm:inline">CSV</span>
+                </button>
+                <div className="inline-flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg gap-0.5">
+                  <button
+                    onClick={() => handleToggleViewMode('table')}
+                    className={clsx(
+                      "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                      (viewMode as string) === 'table'
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Linear-Grade Precision Table"
+                  >
+                    <Table2 size={13} />
+                    <span className="hidden sm:inline">Table</span>
+                  </button>
+                  <button
+                    onClick={() => handleToggleViewMode('cards')}
+                    className={clsx(
+                      "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                      (viewMode as string) === 'cards'
+                        ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                        : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    )}
+                    title="Milestone Bento Cards Grid"
+                  >
+                    <LayoutGrid size={13} />
+                    <span className="hidden sm:inline">Cards</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredReleases.map(r => {
               const mappedTasks = tasks.filter(t => t.release === r.name);
               const mappedDeliveries = deliveries.filter(d => d.releaseVersion === r.name);
@@ -935,6 +1025,7 @@ export const ReleaseRoadmap: React.FC = () => {
                 </Button>
               </div>
             )}
+            </div>
           </div>
         )}
       </div>

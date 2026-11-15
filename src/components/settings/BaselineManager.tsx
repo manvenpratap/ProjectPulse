@@ -462,7 +462,7 @@ export const BaselineManager: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="p-5 sm:p-6 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-sm space-y-4"
         >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[var(--color-divider)] pb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[var(--color-divider)] pb-3">
             <div>
               <h4 className="font-bold text-sm sm:text-base text-[var(--color-text)] flex items-center gap-2">
                 <TrendingUp size={16} className="text-[var(--color-primary-hex)]" />
@@ -474,30 +474,9 @@ export const BaselineManager: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
-              <div className="relative w-full sm:w-56">
-                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
-                <input
-                  type="text"
-                  value={tableSearch}
-                  onChange={(e) => setTableSearch(e.target.value)}
-                  placeholder="Filter baseline tasks..."
-                  className="w-full h-8 pl-8 pr-7 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] shadow-2xs"
-                />
-                {tableSearch && (
-                  <button 
-                    onClick={() => setTableSearch('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                  >
-                    <X size={12} />
-                  </button>
-                )}
-              </div>
-
-              <Button variant="ghost" size="sm" onClick={() => setSelectedBaseline(null)} className="h-8 px-3 text-xs">
-                Close
-              </Button>
-            </div>
+            <Button variant="ghost" size="sm" onClick={() => setSelectedBaseline(null)} className="h-8 px-3 text-xs">
+              Close Comparison
+            </Button>
           </div>
 
           <DataTable<BaselineComparisonRow>
@@ -506,6 +485,27 @@ export const BaselineManager: React.FC = () => {
             keyField="taskId"
             minWidth="w-full"
             density={tableDensity}
+            onDensityChange={setTableDensity}
+            toolbarLeft={
+              <div className="relative min-w-[160px] max-w-xs">
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] pointer-events-none" />
+                <input
+                  type="text"
+                  value={tableSearch}
+                  onChange={(e) => setTableSearch(e.target.value)}
+                  placeholder="Filter baseline tasks..."
+                  className="w-full h-7 pl-7 pr-6 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] shadow-2xs"
+                />
+                {tableSearch && (
+                  <button 
+                    onClick={() => setTableSearch('')}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+            }
             sortField={sortField}
             sortAsc={sortAsc}
             onSort={(field) => {

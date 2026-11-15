@@ -1231,8 +1231,8 @@ const StepTemplates: React.FC = () => {
         icon={BookOpen}
         title="Step Blueprints"
         subtitle={`${templates.length} Templates`}
-        actions={
-          <div className="flex items-center gap-2">
+        primaryAction={
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setIsPresetsOpen(true)}
               title="Browse standard industry workflow presets"
@@ -1250,12 +1250,11 @@ const StepTemplates: React.FC = () => {
               <Upload size={13} className="text-[var(--color-text-muted)]" />
               <span className="hidden md:inline">Import</span>
             </button>
+
+            <Button variant="primary" size="sm" onClick={handleAddTemplate} className="h-9 px-3.5 shadow-xs font-bold active:scale-95">
+              <Plus size={15} className="mr-1" /> New Blueprint
+            </Button>
           </div>
-        }
-        primaryAction={
-          <Button variant="primary" size="sm" onClick={handleAddTemplate} className="h-9 px-3.5 shadow-xs font-bold active:scale-95">
-            <Plus size={15} className="mr-1" /> New Blueprint
-          </Button>
         }
       />
 
@@ -1377,128 +1376,102 @@ const StepTemplates: React.FC = () => {
         </div>
       </div>
 
-      {/* ── 3. Operational Toolbar (Filter, Search & View Modes) ── */}
-      <div className="px-4 sm:px-6 lg:px-8 py-2">
-        <div className="p-3 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-sm">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search blueprints by name, category, or phase… (/)"
-                className="w-full h-9 pl-9 pr-8 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors shadow-2xs"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-fade-x py-0.5 max-w-full sm:max-w-md">
-              <button
-                onClick={() => setSelectedCategory('all')}
-                className={clsx(
-                  "px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border",
-                  selectedCategory === 'all'
-                    ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30 shadow-2xs"
-                    : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
-                )}
-              >
-                All Categories ({templates.length})
-              </button>
-
-              {presentCategories.map(cat => {
-                const count = templates.filter(t => t.category === cat).length;
-                return (
+      {/* ── 3. Operational Toolbar for Grid View (In Table View, this is consolidated directly in DataTable) ── */}
+      {((viewMode as string) !== 'table') && (
+        <div className="px-4 sm:px-6 lg:px-8 py-2">
+          <div className="p-3 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+              {/* Search Input */}
+              <div className="relative flex-1 max-w-sm">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search blueprints… (/)"
+                  className="w-full h-8 pl-8 pr-7 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors shadow-2xs"
+                />
+                {searchQuery && (
                   <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={clsx(
-                      "px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border",
-                      selectedCategory === cat
-                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30 shadow-2xs"
-                        : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
-                    )}
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
                   >
-                    {cat} ({count})
+                    <X size={12} />
                   </button>
-                );
-              })}
+                )}
+              </div>
+
+              {/* Category Filter Pills */}
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-fade-x py-0.5 max-w-full sm:max-w-md">
+                <button
+                  onClick={() => setSelectedCategory('all')}
+                  className={clsx(
+                    "px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border",
+                    selectedCategory === 'all'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30 shadow-2xs"
+                      : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  All Categories ({templates.length})
+                </button>
+
+                {presentCategories.map(cat => {
+                  const count = templates.filter(t => t.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={clsx(
+                        "px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border",
+                        selectedCategory === cat
+                          ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30 shadow-2xs"
+                          : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
+                      )}
+                    >
+                      {cat} ({count})
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {/* View Mode Toggle & Match Count */}
-          <div className="flex items-center gap-3 shrink-0 ml-auto">
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">
-              Showing <strong className="text-[var(--color-text)]">{sortedTemplates.length}</strong> of {templates.length}
-            </span>
+            {/* View Mode Toggle & Match Count */}
+            <div className="flex items-center gap-3 shrink-0 ml-auto">
+              <span className="text-xs font-medium text-[var(--color-text-muted)] hidden md:inline">
+                Showing <strong className="text-[var(--color-text)]">{sortedTemplates.length}</strong> of {templates.length}
+              </span>
 
-            {/* Density Mode Switcher (Visible in Table View) */}
-            {viewMode === 'table' && (
-              <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+              <div className="flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
                 <button
                   type="button"
-                  onClick={() => setDensity('compact')}
+                  onClick={() => setViewMode('grid')}
                   className={clsx(
-                    "px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer",
-                    density === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    "px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-semibold text-xs",
+                    ((viewMode as string) === 'grid') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                   )}
-                  title="Compact Table Density"
+                  title="Visual Card Grid View"
                 >
-                  Compact
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Grid</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDensity('comfortable')}
+                  onClick={() => setViewMode('table')}
                   className={clsx(
-                    "px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer",
-                    density === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                    "px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-semibold text-xs",
+                    ((viewMode as string) === 'table') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                   )}
-                  title="Comfortable Table Density"
+                  title="High-Density Table View"
                 >
-                  Comfortable
+                  <List size={13} />
+                  <span className="hidden sm:inline">Table</span>
                 </button>
               </div>
-            )}
-
-            <div className="flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={clsx(
-                  "p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-semibold text-xs",
-                  viewMode === 'grid' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Visual Card Grid View"
-              >
-                <LayoutGrid size={14} />
-                <span className="hidden sm:inline">Grid</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('table')}
-                className={clsx(
-                  "p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-semibold text-xs",
-                  viewMode === 'table' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="High-Density Table View"
-              >
-                <List size={14} />
-                <span className="hidden sm:inline">Table</span>
-              </button>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* ── 4. Main Blueprints Content Area ── */}
       <div className="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8 pt-2">
@@ -1688,6 +1661,70 @@ const StepTemplates: React.FC = () => {
             minWidth="w-full"
             tableLabel="Step Blueprints and Workflow Templates"
             density={density}
+            onDensityChange={setDensity}
+            toolbarLeft={
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div className="relative min-w-[130px] sm:min-w-[160px] max-w-xs">
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search blueprints… (/)"
+                    className="w-full h-7 sm:h-7.5 pl-7 pr-6 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-medium text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors shadow-2xs"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                    >
+                      <X size={11} />
+                    </button>
+                  )}
+                </div>
+
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="h-7 sm:h-7.5 px-2 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg text-xs font-semibold text-[var(--color-text)] outline-none cursor-pointer max-w-[140px] truncate"
+                  aria-label="Filter by blueprint category"
+                >
+                  <option value="all">All Categories ({templates.length})</option>
+                  {presentCategories.map(cat => (
+                    <option key={cat} value={cat}>{cat} ({templates.filter(t => t.category === cat).length})</option>
+                  ))}
+                </select>
+              </div>
+            }
+            toolbarRight={
+              <div className="flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  className={clsx(
+                    "px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-semibold text-xs",
+                    ((viewMode as string) === 'grid') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Visual Card Grid View"
+                >
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Grid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  className={clsx(
+                    "px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 font-semibold text-xs",
+                    ((viewMode as string) === 'table') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-2xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="High-Density Table View"
+                >
+                  <List size={13} />
+                  <span className="hidden sm:inline">Table</span>
+                </button>
+              </div>
+            }
             sortField={sortBy}
             sortAsc={sortAsc}
             onSort={(field) => {

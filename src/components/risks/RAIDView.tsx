@@ -831,7 +831,7 @@ const RAIDView: React.FC = () => {
       <PageHeader
         icon={ShieldAlert}
         title="RAID Register"
-        actions={
+        primaryAction={
           <div className="flex items-center gap-2">
             <button 
               onClick={() => handleOpenDecisionModal()}
@@ -842,18 +842,16 @@ const RAIDView: React.FC = () => {
               <span className="hidden sm:inline">Log Decision</span>
               <span className="sm:hidden">Decision</span>
             </button>
+            <button 
+              onClick={() => handleOpenRaidModal()}
+              className="min-h-[38px] px-3.5 bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 shadow-xs cursor-pointer transition-transform"
+              aria-label="Log RAID Item"
+            >
+              <PlusCircle size={15} />
+              <span className="hidden sm:inline">Log RAID Item</span>
+              <span className="sm:hidden">RAID</span>
+            </button>
           </div>
-        }
-        primaryAction={
-          <button 
-            onClick={() => handleOpenRaidModal()}
-            className="min-h-[38px] px-3.5 bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 shadow-xs cursor-pointer transition-transform"
-            aria-label="Log RAID Item"
-          >
-            <PlusCircle size={15} />
-            <span className="hidden sm:inline">Log RAID Item</span>
-            <span className="sm:hidden">RAID</span>
-          </button>
         }
       />
 
@@ -894,32 +892,6 @@ const RAIDView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            {/* Table Density Switcher */}
-            <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-              <button
-                type="button"
-                onClick={() => setDensity('compact')}
-                className={clsx(
-                  "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                  density === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                )}
-                title="Compact Table Density"
-              >
-                Compact
-              </button>
-              <button
-                type="button"
-                onClick={() => setDensity('comfortable')}
-                className={clsx(
-                  "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                  density === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                )}
-                title="Comfortable Table Density"
-              >
-                Comfortable
-              </button>
-            </div>
-
             <div className="relative w-full sm:w-64">
               <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
               <input 
@@ -1302,6 +1274,7 @@ const RAIDView: React.FC = () => {
                 pagination={decisionPagination}
                 itemLabel="decisions"
                 density={density}
+                onDensityChange={setDensity}
                 stickyFirstColumn={true}
                 onRowClick={(d) => setPeekDecisionId(d.id)}
                 maxHeight="max-h-[calc(100vh-320px)]"
@@ -1420,6 +1393,7 @@ const RAIDView: React.FC = () => {
                 pagination={raidPagination}
                 itemLabel="RAID items"
                 density={density}
+                onDensityChange={setDensity}
                 stickyFirstColumn={true}
                 onRowClick={(r) => setPeekRaidId(r.id)}
                 rowClassName={(r) => (r.severity?.includes('Critical') || r.severity?.includes('S1')) ? "bg-rose-500/[0.02]" : ""}

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef, Fragment } from 'react';
 import type { ReactNode, ReactElement, ChangeEvent, MouseEvent as ReactMouseEvent } from 'react';
-import { ChevronRight, LayoutList, Table2, SlidersHorizontal, RotateCcw, Inbox } from 'lucide-react';
+import { ChevronRight, LayoutList, Table2, SlidersHorizontal, RotateCcw, Inbox, Filter, Rows2, Rows3 } from 'lucide-react';
 import clsx from 'clsx';
 import TablePagination, { UsePaginationReturn } from './TablePagination';
 
@@ -91,6 +91,12 @@ export interface DataTableProps<T> {
     }
   ) => ReactNode;
 
+  // Consolidated Toolbar Extensions
+  toolbarLeft?: ReactNode;
+  toolbarRight?: ReactNode;
+  onDensityChange?: (density: DensityMode) => void;
+  onToggleInlineFilters?: () => void;
+
   // Optional Integrated Pagination
   pagination?: UsePaginationReturn<T>;
   itemLabel?: string;
@@ -136,7 +142,11 @@ export function DataTable<T>({
   itemLabel,
   pageSizeOptions,
   enableColumnVisibility = true,
-  columnVisibilityStorageKey
+  columnVisibilityStorageKey,
+  toolbarLeft,
+  toolbarRight,
+  onDensityChange,
+  onToggleInlineFilters
 }: DataTableProps<T>): ReactElement {
   const [showMatrixOnMobile, setShowMatrixOnMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -380,12 +390,12 @@ export function DataTable<T>({
       )}
       data-density={density}
     >
-      {/* Table Utility Bar (Column Visibility & Presentation Modes) */}
-      {(mobileCardRenderer || enableColumnVisibility) && (
-        <div className="px-3 py-2 border-b border-[var(--color-divider)] bg-[var(--color-surface-2)]/60 flex items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)] font-semibold">
+      {/* Table Utility Bar (Consolidated Toolbar: Scope filters, selection, view switchers, density, filter toggle, column visibility) */}
+      {(mobileCardRenderer || enableColumnVisibility || toolbarLeft || toolbarRight || onDensityChange || onToggleInlineFilters) && (
+        <div className="px-3 py-1.5 sm:py-2 border-b border-[var(--color-divider)] bg-[var(--color-surface-2)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             {selectable && (
-              <label className="inline-flex items-center gap-1.5 cursor-pointer min-h-[28px]">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer min-h-[28px] text-[var(--color-text-muted)] font-semibold">
                 <input
                   type="checkbox"
                   checked={isAllSelected}
@@ -396,13 +406,75 @@ export function DataTable<T>({
                 <span className="hidden sm:inline">Select all</span>
               </label>
             )}
-            <span className="font-mono text-[11px] text-[var(--color-text-faint)]">
+            <span className="font-mono text-[11px] text-[var(--color-text-faint)] whitespace-nowrap">
               {tableLabel ? <span className="font-semibold text-[var(--color-text-muted)] mr-1.5">{tableLabel} •</span> : null}
               {itemsToRender.length} {itemLabel || 'records'}
             </span>
+
+            {toolbarLeft && (
+              <div className="flex items-center gap-1.5 flex-wrap sm:ml-2 sm:pl-2 sm:border-l sm:border-[var(--color-divider)]/70">
+                {toolbarLeft}
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0 flex-wrap">
+            {toolbarRight && (
+              <div className="flex items-center gap-1">
+                {toolbarRight}
+              </div>
+            )}
+
+            {/* Toggle Inline Filters */}
+            {onToggleInlineFilters && (
+              <button
+                type="button"
+                onClick={onToggleInlineFilters}
+                className={clsx(
+                  "px-2 py-1 min-h-[28px] rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-all cursor-pointer",
+                  showInlineFilters
+                    ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/40 shadow-2xs"
+                    : "bg-[var(--color-surface)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
+                )}
+                title={showInlineFilters ? "Hide column filters" : "Show column filters"}
+                aria-label="Toggle column header filter row"
+                aria-pressed={showInlineFilters}
+              >
+                <Filter size={12} />
+                <span className="hidden lg:inline">{showInlineFilters ? 'Filters' : 'Filters'}</span>
+              </button>
+            )}
+
+            {/* Table Density Switcher (Compact vs Comfortable) */}
+            {onDensityChange && (
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)]">
+                <button
+                  type="button"
+                  onClick={() => onDensityChange('compact')}
+                  className={clsx(
+                    "p-1 min-h-[26px] min-w-[26px] rounded-md text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center",
+                    isCompact ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] shadow-2xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Compact density"
+                  aria-label="Compact density"
+                >
+                  <Rows2 size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDensityChange('comfortable')}
+                  className={clsx(
+                    "p-1 min-h-[26px] min-w-[26px] rounded-md text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center",
+                    !isCompact ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] shadow-2xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Comfortable density"
+                  aria-label="Comfortable density"
+                >
+                  <Rows3 size={13} />
+                </button>
+              </div>
+            )}
+
             {/* Column Visibility Popover Trigger */}
             {enableColumnVisibility && (
               <div className="relative" ref={colMenuRef}>

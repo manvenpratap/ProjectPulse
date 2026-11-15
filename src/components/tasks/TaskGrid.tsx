@@ -33,7 +33,10 @@ import {
   ExternalLink,
   Pencil,
   LayoutList,
-  Table2
+  Table2,
+  Kanban,
+  GanttChart,
+  LayoutGrid
 } from 'lucide-react';
 import Button from '../shared/Button';
 import { motion, AnimatePresence } from 'motion/react';
@@ -54,6 +57,8 @@ interface TaskGridProps {
   density?: DensityMode;
   setDensity?: (density: DensityMode) => void;
   hideToolbar?: boolean;
+  viewMode?: 'grid' | 'board' | 'timeline';
+  onViewModeChange?: (mode: 'grid' | 'board' | 'timeline') => void;
 }
 
 type DensityMode = 'comfortable' | 'compact';
@@ -106,7 +111,9 @@ const TaskGrid: FC<TaskGridProps> = ({
   setShowInlineFilters: propSetShowInlineFilters,
   density: propDensity,
   setDensity: propSetDensity,
-  hideToolbar = false
+  hideToolbar = false,
+  viewMode = 'grid',
+  onViewModeChange
 }) => {
   const { state, searchTerm, setSearchTerm, updateTask, deleteTask } = useProject();
   const [internalSelectedModule, setInternalSelectedModule] = useState<string>('all');
@@ -1293,7 +1300,95 @@ const TaskGrid: FC<TaskGridProps> = ({
         tableLabel="Project Tasks Matrix"
         columnVisibilityStorageKey="pp_cols_v2_tasks_matrix"
         density={density}
+        onDensityChange={setDensity}
         showInlineFilters={showInlineFilters}
+        onToggleInlineFilters={() => setShowInlineFilters(!showInlineFilters)}
+        toolbarLeft={
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Quick Module Filter */}
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+              <Layers size={12} className="text-[var(--color-text-faint)] shrink-0" />
+              <select
+                value={selectedModule}
+                onChange={e => setSelectedModule(e.target.value)}
+                className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[130px] truncate"
+                aria-label="Filter by module"
+              >
+                <option value="all">All Modules ({modules.length})</option>
+                {modules.map(m => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Quick Release Filter */}
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+              <Flag size={12} className="text-[var(--color-text-faint)] shrink-0" />
+              <select
+                value={selectedRelease}
+                onChange={e => setSelectedRelease(e.target.value)}
+                className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[110px] truncate"
+                aria-label="Filter by release"
+              >
+                <option value="all">All Releases</option>
+                {releases.map(r => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        }
+        toolbarRight={
+          onViewModeChange ? (
+            <div className="inline-flex items-center p-0.5 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg gap-0.5">
+              <button
+                type="button"
+                onClick={() => onViewModeChange('grid')}
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  viewMode === 'grid'
+                    ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="Grid Matrix View"
+                aria-label="Grid Matrix View"
+              >
+                <LayoutGrid size={13} />
+                <span className="hidden sm:inline">Grid</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewModeChange('board')}
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  viewMode === 'board'
+                    ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="Kanban Board View"
+                aria-label="Kanban Board View"
+              >
+                <Kanban size={13} />
+                <span className="hidden sm:inline">Board</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewModeChange('timeline')}
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  viewMode === 'timeline'
+                    ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="Timeline Gantt View"
+                aria-label="Timeline Gantt View"
+              >
+                <GanttChart size={13} />
+                <span className="hidden sm:inline">Timeline</span>
+              </button>
+            </div>
+          ) : undefined
+        }
         sortField={sortField}
         sortAsc={sortAsc}
         onSort={handleSort}

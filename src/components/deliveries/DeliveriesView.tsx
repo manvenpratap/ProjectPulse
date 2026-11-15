@@ -971,215 +971,31 @@ export const DeliveriesView: React.FC = () => {
         icon={Package}
         title="Software Deliveries & Deployment Schedule"
         subtitle={`${deliveries.length} Total Packages • ${telemetry.deployed} Deployed • ${telemetry.ready + telemetry.inProgress} In Flight`}
-        actions={
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-fade-x py-0.5 max-w-full">
-            {/* Quick Filters (Active in Matrix / Cards view modes) */}
-            {(viewMode === 'table' || viewMode === 'cards') && (
-              <div className="flex items-center gap-1.5 flex-nowrap md:flex-wrap">
-                {/* Environment Filter */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                  <Server size={13} className="text-[var(--color-text-faint)]" />
-                  <select
-                    value={filterEnv}
-                    onChange={e => setFilterEnv(e.target.value)}
-                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[110px] truncate"
-                    aria-label="Filter by environment"
-                  >
-                    <option value="all">All Envs</option>
-                    {(dropdowns.deliveryEnv && dropdowns.deliveryEnv.length > 0
-                      ? dropdowns.deliveryEnv
-                      : ['Production', 'Staging', 'UAT', 'QA', 'Dev']
-                    ).map((env: string, idx: number) => (
-                      <option key={`env-${env}-${idx}`} value={env}>{env}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Status Filter */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                  <Activity size={13} className="text-[var(--color-text-faint)]" />
-                  <select
-                    value={filterStatus}
-                    onChange={e => setFilterStatus(e.target.value)}
-                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
-                    aria-label="Filter by delivery status"
-                  >
-                    <option value="all">All Statuses</option>
-                    {['Scheduled', 'In Progress', 'Ready for Deployment', 'Deployed', 'Cancelled', 'Rolled Back'].map((s, idx) => (
-                      <option key={`status-${s}-${idx}`} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Release Filter */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
-                  <Flag size={13} className="text-[var(--color-text-faint)]" />
-                  <select
-                    value={filterVersion}
-                    onChange={e => setFilterVersion(e.target.value)}
-                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
-                    aria-label="Filter by release version"
-                  >
-                    <option value="all">All Releases</option>
-                    {state.releases && state.releases.length > 0 ? (
-                      state.releases.map((r, idx) => {
-                        const relVal = r.name || r.version || `rel-${idx}`;
-                        return (
-                          <option key={`rel-${relVal}`} value={relVal}>{relVal}</option>
-                        );
-                      })
-                    ) : (
-                      ['v1.0.0', 'v1.1.0', 'v2.0.0-Beta', 'v2.1.0'].map((v, idx) => (
-                        <option key={`rel-fallback-${v}-${idx}`} value={v}>{v}</option>
-                      ))
-                    )}
-                  </select>
-                </div>
-
-                {/* Toggle Inline Filters (for Matrix table) */}
-                {viewMode === 'table' && (
-                  <button
-                    onClick={() => setShowInlineFilters(!showInlineFilters)}
-                    className={clsx(
-                      "px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer min-h-[34px]",
-                      showInlineFilters 
-                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30"
-                        : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)] hover:text-[var(--color-text)]"
-                    )}
-                    title="Toggle column header filter row"
-                  >
-                    <Filter size={13} />
-                    <span className="hidden md:inline">{showInlineFilters ? 'Filters Visible' : 'Show Filters'}</span>
-                  </button>
-                )}
-
-                {/* Density Toggle (for table) */}
-                {viewMode === 'table' && (
-                  <div className="hidden xl:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-                    <button
-                      onClick={() => setAutofitStrategy('compact')}
-                      className={clsx(
-                        "px-2 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                        autofitStrategy === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)]"
-                      )}
-                    >
-                      Compact
-                    </button>
-                    <button
-                      onClick={() => setAutofitStrategy('comfortable')}
-                      className={clsx(
-                        "px-2 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                        autofitStrategy === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)]"
-                      )}
-                    >
-                      Comfortable
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* View Mode Switcher: Matrix | Cards | Pipeline | Heatmaps */}
-            <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl mr-0.5 shrink-0">
-              <button
-                onClick={() => setViewMode('table')}
-                aria-label="Table Matrix View"
-                className={clsx(
-                  "min-w-[34px] min-h-[34px] sm:min-w-0 p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'table' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Table Matrix View"
-              >
-                <Columns size={13} />
-                <span className="hidden sm:inline">Matrix</span>
-              </button>
-              <button
-                onClick={() => setViewMode('cards')}
-                aria-label="Cards View"
-                className={clsx(
-                  "min-w-[34px] min-h-[34px] sm:min-w-0 p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'cards' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Cards Grid View"
-              >
-                <LayoutGrid size={13} />
-                <span className="hidden sm:inline">Cards</span>
-              </button>
-              <button
-                onClick={() => setViewMode('kanban')}
-                aria-label="Pipeline Kanban View"
-                className={clsx(
-                  "min-w-[34px] min-h-[34px] sm:min-w-0 p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'kanban' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="Pipeline Kanban View"
-              >
-                <Kanban size={13} />
-                <span className="hidden sm:inline">Pipeline</span>
-              </button>
-              <button
-                onClick={() => setViewMode('heatmap')}
-                aria-label="3D Heatmaps View"
-                className={clsx(
-                  "min-w-[34px] min-h-[34px] sm:min-w-0 p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer",
-                  viewMode === 'heatmap' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-                title="3D Heatmaps View"
-              >
-                <Activity size={13} />
-                <span className="hidden sm:inline">Heatmaps</span>
-              </button>
-            </div>
-
-            {/* Search */}
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-              <input 
-                ref={searchInputRef}
-                className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl pl-7 pr-2 py-1.5 text-xs outline-none focus:border-[var(--color-primary-hex)] w-24 sm:w-[140px] md:w-[170px] text-[var(--color-text)]"
-                placeholder="Search... (/)"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                aria-label="Search deliveries"
-              />
-              {searchQuery && (
-                <button 
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                >
-                  <X size={11} />
-                </button>
-              )}
-            </div>
-
-            {/* Import Button */}
-            <div className="flex items-center">
-              <input
-                type="file"
-                ref={fileInputRef}
-                accept=".xlsx,.xls,.csv"
-                onChange={handleImportDeliveries}
-                className="hidden"
-                data-testid="deliveries-file-input"
-              />
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isImporting}
-                title="Import Deliveries from Excel or CSV"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text)] transition-colors active:scale-95 shadow-2xs h-9 cursor-pointer"
-                data-testid="import-deliveries-button"
-              >
-                <Upload size={13} className={isImporting ? "animate-spin" : "text-sky-500"} />
-                <span className="hidden lg:inline">{isImporting ? 'Importing...' : 'Import'}</span>
-              </button>
-            </div>
-          </div>
-        }
         primaryAction={
-          <Button variant="primary" size="sm" onClick={handleOpenCreate} className="h-9 px-2.5 sm:px-3 font-bold active:scale-95 min-w-[36px] shadow-xs">
-            <Plus size={14} className="sm:mr-1" />
-            <span className="hidden sm:inline">New Package</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept=".xlsx,.xls,.csv"
+              onChange={handleImportDeliveries}
+              className="hidden"
+              data-testid="deliveries-file-input"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isImporting}
+              className="h-9 px-2.5 sm:px-3 rounded-xl font-semibold active:scale-95 text-xs shadow-2xs"
+            >
+              <Upload size={13} className={isImporting ? "animate-spin" : "text-sky-500"} />
+              <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleOpenCreate} className="h-9 px-2.5 sm:px-3 font-bold active:scale-95 min-w-[36px] shadow-xs">
+              <Plus size={14} className="sm:mr-1" />
+              <span className="hidden sm:inline">New Package</span>
+            </Button>
+          </div>
         }
       />
 
@@ -1418,7 +1234,157 @@ export const DeliveriesView: React.FC = () => {
             tableLabel="Deliveries and Deployment Packages"
             columnVisibilityStorageKey="pp_cols_v2_deliveries"
             density={autofitStrategy === 'compact' ? 'compact' : 'comfortable'}
+            onDensityChange={(d) => setAutofitStrategy(d)}
             showInlineFilters={showInlineFilters}
+            onToggleInlineFilters={() => setShowInlineFilters(!showInlineFilters)}
+            toolbarLeft={
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Environment Filter */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+                  <Server size={12} className="text-[var(--color-text-faint)] shrink-0" />
+                  <select
+                    value={filterEnv}
+                    onChange={e => setFilterEnv(e.target.value)}
+                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[110px] truncate"
+                    aria-label="Filter by environment"
+                  >
+                    <option value="all">All Envs</option>
+                    {(dropdowns.deliveryEnv && dropdowns.deliveryEnv.length > 0
+                      ? dropdowns.deliveryEnv
+                      : ['Production', 'Staging', 'UAT', 'QA', 'Dev']
+                    ).map((env: string, idx: number) => (
+                      <option key={`env-${env}-${idx}`} value={env}>{env}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Status Filter */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+                  <Activity size={12} className="text-[var(--color-text-faint)] shrink-0" />
+                  <select
+                    value={filterStatus}
+                    onChange={e => setFilterStatus(e.target.value)}
+                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by delivery status"
+                  >
+                    <option value="all">All Statuses</option>
+                    {['Scheduled', 'In Progress', 'Ready for Deployment', 'Deployed', 'Cancelled', 'Rolled Back'].map((s, idx) => (
+                      <option key={`status-${s}-${idx}`} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Release Filter */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-divider)] text-xs">
+                  <Flag size={12} className="text-[var(--color-text-faint)] shrink-0" />
+                  <select
+                    value={filterVersion}
+                    onChange={e => setFilterVersion(e.target.value)}
+                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by release version"
+                  >
+                    <option value="all">All Releases</option>
+                    {state.releases && state.releases.length > 0 ? (
+                      state.releases.map((r, idx) => {
+                        const relVal = r.name || r.version || `rel-${idx}`;
+                        return (
+                          <option key={`rel-${relVal}`} value={relVal}>{relVal}</option>
+                        );
+                      })
+                    ) : (
+                      ['v1.0.0', 'v1.1.0', 'v2.0.0-Beta', 'v2.1.0'].map((v, idx) => (
+                        <option key={`rel-fallback-${v}-${idx}`} value={v}>{v}</option>
+                      ))
+                    )}
+                  </select>
+                </div>
+
+                {/* Search */}
+                <div className="relative">
+                  <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
+                  <input 
+                    ref={searchInputRef}
+                    className="bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg pl-6 pr-2 py-0.5 text-xs outline-none focus:border-[var(--color-primary-hex)] w-24 sm:w-[130px] text-[var(--color-text)]"
+                    placeholder="Search... (/)"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    aria-label="Search deliveries"
+                  />
+                  {searchQuery && (
+                    <button 
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                    >
+                      <X size={10} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            }
+            toolbarRight={
+              <div className="inline-flex items-center p-0.5 bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  aria-label="Table Matrix View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'table'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Table Matrix View"
+                >
+                  <Columns size={13} />
+                  <span className="hidden sm:inline">Matrix</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  aria-label="Cards View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'cards'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Cards Grid View"
+                >
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Cards</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('kanban')}
+                  aria-label="Pipeline Kanban View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'kanban'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="Pipeline Kanban View"
+                >
+                  <Kanban size={13} />
+                  <span className="hidden sm:inline">Pipeline</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('heatmap')}
+                  aria-label="3D Heatmaps View"
+                  className={clsx(
+                    "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                    (viewMode as string) === 'heatmap'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                  title="3D Heatmaps View"
+                >
+                  <Activity size={13} />
+                  <span className="hidden sm:inline">Heatmaps</span>
+                </button>
+              </div>
+            }
             sortField={sortBy}
             sortAsc={sortAsc}
             onSort={(f) => {
@@ -1524,6 +1490,161 @@ export const DeliveriesView: React.FC = () => {
               return isOverdue ? "is-overdue bg-rose-500/[0.02]" : "";
             }}
           />
+        )}
+
+        {/* Consolidated Toolbar for non-table view modes (cards, pipeline, heatmap) */}
+        {viewMode !== 'table' && (
+          <div className="mb-4 px-3 py-1.5 sm:py-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <span className="font-mono text-[11px] text-[var(--color-text-faint)] whitespace-nowrap">
+                {filteredDeliveries.length} packages
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap sm:ml-2 sm:pl-2 sm:border-l sm:border-[var(--color-divider)]/70">
+                {/* Environment Filter */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                  <Server size={12} className="text-[var(--color-text-faint)] shrink-0" />
+                  <select
+                    value={filterEnv}
+                    onChange={e => setFilterEnv(e.target.value)}
+                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[110px] truncate"
+                    aria-label="Filter by environment"
+                  >
+                    <option value="all">All Envs</option>
+                    {(dropdowns.deliveryEnv && dropdowns.deliveryEnv.length > 0
+                      ? dropdowns.deliveryEnv
+                      : ['Production', 'Staging', 'UAT', 'QA', 'Dev']
+                    ).map((env: string, idx: number) => (
+                      <option key={`env-c-${env}-${idx}`} value={env}>{env}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Status Filter */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                  <Activity size={12} className="text-[var(--color-text-faint)] shrink-0" />
+                  <select
+                    value={filterStatus}
+                    onChange={e => setFilterStatus(e.target.value)}
+                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by delivery status"
+                  >
+                    <option value="all">All Statuses</option>
+                    {['Scheduled', 'In Progress', 'Ready for Deployment', 'Deployed', 'Cancelled', 'Rolled Back'].map((s, idx) => (
+                      <option key={`status-c-${s}-${idx}`} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Release Filter */}
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs">
+                  <Flag size={12} className="text-[var(--color-text-faint)] shrink-0" />
+                  <select
+                    value={filterVersion}
+                    onChange={e => setFilterVersion(e.target.value)}
+                    className="bg-transparent font-semibold text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by release version"
+                  >
+                    <option value="all">All Releases</option>
+                    {state.releases && state.releases.length > 0 ? (
+                      state.releases.map((r, idx) => {
+                        const relVal = r.name || r.version || `rel-c-${idx}`;
+                        return (
+                          <option key={`rel-c-${relVal}`} value={relVal}>{relVal}</option>
+                        );
+                      })
+                    ) : (
+                      ['v1.0.0', 'v1.1.0', 'v2.0.0-Beta', 'v2.1.0'].map((v, idx) => (
+                        <option key={`rel-c-fallback-${v}-${idx}`} value={v}>{v}</option>
+                      ))
+                    )}
+                  </select>
+                </div>
+
+                {/* Search */}
+                <div className="relative">
+                  <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
+                  <input 
+                    className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg pl-6 pr-2 py-0.5 text-xs outline-none focus:border-[var(--color-primary-hex)] w-24 sm:w-[130px] text-[var(--color-text)]"
+                    placeholder="Search... (/)"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    aria-label="Search deliveries"
+                  />
+                  {searchQuery && (
+                    <button 
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer"
+                    >
+                      <X size={10} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg gap-0.5 ml-auto">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                aria-label="Table Matrix View"
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  (viewMode as string) === 'table'
+                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="Table Matrix View"
+              >
+                <Columns size={13} />
+                <span className="hidden sm:inline">Matrix</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                aria-label="Cards View"
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  (viewMode as string) === 'cards'
+                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="Cards Grid View"
+              >
+                <LayoutGrid size={13} />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('kanban')}
+                aria-label="Pipeline Kanban View"
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  (viewMode as string) === 'kanban'
+                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="Pipeline Kanban View"
+              >
+                <Kanban size={13} />
+                <span className="hidden sm:inline">Pipeline</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('heatmap')}
+                aria-label="3D Heatmaps View"
+                className={clsx(
+                  "px-2 py-1 min-h-[26px] rounded-md text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer",
+                  (viewMode as string) === 'heatmap'
+                    ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                )}
+                title="3D Heatmaps View"
+              >
+                <Activity size={13} />
+                <span className="hidden sm:inline">Heatmaps</span>
+              </button>
+            </div>
+          </div>
         )}
 
         {/* VIEW MODE 2: CARDS GRID (Mirroring DefectView and TaskGrid card design) */}

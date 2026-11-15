@@ -1257,88 +1257,8 @@ export const FunctionalMatrix: React.FC = () => {
         icon={Layers}
         title="Functional Matrix & Architecture"
         subtitle={`${totalFeatures} Features • ${mappedScreens.length}/${allScreens.length} Screens (${coveragePct}%)`}
-        actions={
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap md:flex-wrap">
-            {/* View Mode Switcher */}
-            <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
-              <button
-                onClick={() => setViewMode('matrix')}
-                aria-label="Grid Matrix View"
-                title="Grid Matrix Cards"
-                className={clsx(
-                  "px-2.5 py-1 min-h-[36px] min-w-[36px] sm:min-h-[32px] sm:min-w-0 text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
-                  viewMode === 'matrix' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <LayoutGrid size={13} />
-                <span className="hidden sm:inline">Matrix</span>
-              </button>
-              <button
-                onClick={() => setViewMode('table')}
-                aria-label="Tabular List View"
-                title="Tabular List View"
-                className={clsx(
-                  "px-2.5 py-1 min-h-[36px] min-w-[36px] sm:min-h-[32px] sm:min-w-0 text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
-                  viewMode === 'table' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <Columns size={13} />
-                <span className="hidden sm:inline">Table</span>
-              </button>
-              <button
-                onClick={() => setViewMode('timeline')}
-                aria-label="Timeline Gantt View"
-                title="Timeline Gantt View"
-                className={clsx(
-                  "px-2.5 py-1 min-h-[36px] min-w-[36px] sm:min-h-[32px] sm:min-w-0 text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
-                  viewMode === 'timeline' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <GanttChart size={13} />
-                <span className="hidden sm:inline">Timeline</span>
-              </button>
-              <button
-                onClick={() => setViewMode('swimlane')}
-                aria-label="Swimlane View"
-                title="Swimlane Status View"
-                className={clsx(
-                  "px-2.5 py-1 min-h-[36px] min-w-[36px] sm:min-h-[32px] sm:min-w-0 text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
-                  viewMode === 'swimlane' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                )}
-              >
-                <Kanban size={13} />
-                <span className="hidden sm:inline">Swimlane</span>
-              </button>
-            </div>
-
-            {/* Table Density Switcher (Visible in Table View) */}
-            {viewMode === 'table' && (
-              <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
-                <button
-                  type="button"
-                  onClick={() => setDensity('compact')}
-                  className={clsx(
-                    "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                    density === 'compact' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                  )}
-                  title="Compact Table Density"
-                >
-                  Compact
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDensity('comfortable')}
-                  className={clsx(
-                    "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                    density === 'comfortable' ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs" : "text-[var(--color-text-faint)] hover:text-[var(--color-text)]"
-                  )}
-                  title="Comfortable Table Density"
-                >
-                  Comfortable
-                </button>
-              </div>
-            )}
-
+        primaryAction={
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Auto-Build Button */}
             <button
               onClick={handleOpenAutoBuild}
@@ -1370,14 +1290,13 @@ export const FunctionalMatrix: React.FC = () => {
                 {coveragePct}%
               </span>
             </button>
+
+            <Button variant="primary" size="sm" onClick={() => handleAddFeature()} className="h-9 rounded-xl font-bold px-3 active:scale-95 shrink-0 text-xs shadow-xs">
+              <Plus size={14} className="sm:mr-1" />
+              <span className="hidden sm:inline">New Feature</span>
+              <span className="sm:hidden">Add</span>
+            </Button>
           </div>
-        }
-        primaryAction={
-          <Button variant="primary" size="sm" onClick={() => handleAddFeature()} className="h-9 rounded-xl font-bold px-3 active:scale-95 shrink-0 text-xs shadow-xs">
-            <Plus size={14} className="sm:mr-1" />
-            <span className="hidden sm:inline">New Feature</span>
-            <span className="sm:hidden">Add</span>
-          </Button>
         }
       />
 
@@ -1627,72 +1546,129 @@ export const FunctionalMatrix: React.FC = () => {
           )}
         </div>
 
-        {/* Filter Controls Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs">
-          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-            {/* Search */}
-            <div className="relative flex-1 min-w-[160px] max-w-xs">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
-              <input 
-                ref={searchInputRef}
-                className="w-full bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors"
-                placeholder="Search features, screens, goals... (/)"
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-              />
-              {searchTerm && (
-                <button onClick={() => setSearchTerm('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)]">
-                  <X size={11} />
-                </button>
+        {/* Filter Controls Row (Visible in non-table views; table mode integrates this into DataTable toolbar) */}
+        {((viewMode as string) !== 'table') && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs">
+            <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+              {/* Search */}
+              <div className="relative flex-1 min-w-[160px] max-w-xs">
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                <input 
+                  ref={searchInputRef}
+                  className="w-full bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors"
+                  placeholder="Search features, screens, goals... (/)"
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                />
+                {searchTerm && (
+                  <button onClick={() => setSearchTerm('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer">
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+
+              {/* Complexity Filter */}
+              <select
+                value={complexityFilter}
+                onChange={e => setComplexityFilter(e.target.value as ComplexityFilter)}
+                className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--color-text)] outline-none cursor-pointer"
+                aria-label="Filter by complexity"
+              >
+                <option value="all">All Complexity</option>
+                <option value="simple">Simple (0-2 screens)</option>
+                <option value="moderate">Moderate (3-5 screens)</option>
+                <option value="complex">Complex (6+ screens)</option>
+              </select>
+
+              {/* Module Filter */}
+              {allModules.length > 0 && (
+                <select
+                  value={selectedModule}
+                  onChange={e => setSelectedModule(e.target.value)}
+                  className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[130px] truncate"
+                  aria-label="Filter by module"
+                >
+                  <option value="all">All Modules</option>
+                  {allModules.map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
               )}
+
+              {/* Status Filter */}
+              <select
+                value={selectedStatus}
+                onChange={e => setSelectedStatus(e.target.value)}
+                className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--color-text)] outline-none cursor-pointer"
+                aria-label="Filter by status"
+              >
+                <option value="all">All Statuses</option>
+                <option value="Planned">Planned</option>
+                <option value="Active">Active</option>
+                <option value="Done">Done</option>
+                <option value="At Risk">At Risk</option>
+              </select>
             </div>
 
-            {/* Complexity Filter */}
-            <select
-              value={complexityFilter}
-              onChange={e => setComplexityFilter(e.target.value as ComplexityFilter)}
-              className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--color-text)] outline-none cursor-pointer"
-            >
-              <option value="all">All Complexity</option>
-              <option value="simple">Simple (0-2 screens)</option>
-              <option value="moderate">Moderate (3-5 screens)</option>
-              <option value="complex">Complex (6+ screens)</option>
-            </select>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-[var(--color-text-muted)] hidden md:inline">
+                Showing <strong>{filteredFeatures.length}</strong> of {totalFeatures} nodes
+              </span>
 
-            {/* Module Filter */}
-            {allModules.length > 0 && (
-              <select
-                value={selectedModule}
-                onChange={e => setSelectedModule(e.target.value)}
-                className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--color-text)] outline-none cursor-pointer"
-              >
-                <option value="all">All Modules</option>
-                {allModules.map(m => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            )}
-
-            {/* Status Filter */}
-            <select
-              value={selectedStatus}
-              onChange={e => setSelectedStatus(e.target.value)}
-              className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--color-text)] outline-none cursor-pointer"
-            >
-              <option value="all">All Statuses</option>
-              <option value="Planned">Planned</option>
-              <option value="Active">Active</option>
-              <option value="Done">Done</option>
-              <option value="At Risk">At Risk</option>
-            </select>
+              {/* View Mode Switcher */}
+              <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
+                <button
+                  onClick={() => setViewMode('matrix')}
+                  aria-label="Grid Matrix View"
+                  title="Grid Matrix Cards"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[30px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'matrix') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Matrix</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('table')}
+                  aria-label="Tabular List View"
+                  title="Tabular List View"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[30px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'table') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <Columns size={13} />
+                  <span className="hidden sm:inline">Table</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('timeline')}
+                  aria-label="Timeline Gantt View"
+                  title="Timeline Gantt View"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[30px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'timeline') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <GanttChart size={13} />
+                  <span className="hidden sm:inline">Timeline</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('swimlane')}
+                  aria-label="Swimlane View"
+                  title="Swimlane Status View"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[30px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'swimlane') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <Kanban size={13} />
+                  <span className="hidden sm:inline">Swimlane</span>
+                </button>
+              </div>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-              Showing <strong>{filteredFeatures.length}</strong> of {totalFeatures} nodes
-            </span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ── 4. Main Workspace Display Modes ── */}
@@ -1913,6 +1889,121 @@ export const FunctionalMatrix: React.FC = () => {
             keyField="name"
             showRowNumbers
             density={density}
+            onDensityChange={setDensity}
+            toolbarLeft={
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                {/* Search */}
+                <div className="relative min-w-[130px] sm:min-w-[160px] max-w-xs">
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none" />
+                  <input 
+                    ref={searchInputRef}
+                    className="w-full h-7 sm:h-7.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg pl-7 pr-6 text-xs text-[var(--color-text)] outline-none focus:border-[var(--color-primary-hex)] transition-colors"
+                    placeholder="Search features... (/)"
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                  />
+                  {searchTerm && (
+                    <button onClick={() => setSearchTerm('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] cursor-pointer">
+                      <X size={11} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Complexity Filter */}
+                <select
+                  value={complexityFilter}
+                  onChange={e => setComplexityFilter(e.target.value as ComplexityFilter)}
+                  className="h-7 sm:h-7.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2 text-xs text-[var(--color-text)] outline-none cursor-pointer"
+                  aria-label="Filter by complexity"
+                >
+                  <option value="all">All Complexity</option>
+                  <option value="simple">Simple (0-2 screens)</option>
+                  <option value="moderate">Moderate (3-5 screens)</option>
+                  <option value="complex">Complex (6+ screens)</option>
+                </select>
+
+                {/* Module Filter */}
+                {allModules.length > 0 && (
+                  <select
+                    value={selectedModule}
+                    onChange={e => setSelectedModule(e.target.value)}
+                    className="h-7 sm:h-7.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2 text-xs text-[var(--color-text)] outline-none cursor-pointer max-w-[120px] truncate"
+                    aria-label="Filter by module"
+                  >
+                    <option value="all">All Modules</option>
+                    {allModules.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                )}
+
+                {/* Status Filter */}
+                <select
+                  value={selectedStatus}
+                  onChange={e => setSelectedStatus(e.target.value)}
+                  className="h-7 sm:h-7.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2 text-xs text-[var(--color-text)] outline-none cursor-pointer"
+                  aria-label="Filter by status"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="Planned">Planned</option>
+                  <option value="Active">Active</option>
+                  <option value="Done">Done</option>
+                  <option value="At Risk">At Risk</option>
+                </select>
+              </div>
+            }
+            toolbarRight={
+              <div className="flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl">
+                <button
+                  onClick={() => setViewMode('matrix')}
+                  aria-label="Grid Matrix View"
+                  title="Grid Matrix Cards"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[28px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'matrix') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <LayoutGrid size={13} />
+                  <span className="hidden sm:inline">Matrix</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('table')}
+                  aria-label="Tabular List View"
+                  title="Tabular List View"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[28px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'table') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <Columns size={13} />
+                  <span className="hidden sm:inline">Table</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('timeline')}
+                  aria-label="Timeline Gantt View"
+                  title="Timeline Gantt View"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[28px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'timeline') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <GanttChart size={13} />
+                  <span className="hidden sm:inline">Timeline</span>
+                </button>
+                <button
+                  onClick={() => setViewMode('swimlane')}
+                  aria-label="Swimlane View"
+                  title="Swimlane Status View"
+                  className={clsx(
+                    "px-2.5 py-1 min-h-[28px] text-xs font-semibold rounded-lg flex items-center justify-center gap-1 transition-all cursor-pointer",
+                    ((viewMode as string) === 'swimlane') ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] shadow-xs font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  <Kanban size={13} />
+                  <span className="hidden sm:inline">Swimlane</span>
+                </button>
+              </div>
+            }
             pagination={pagination}
             itemLabel="features"
             stickyFirstColumn={true}
