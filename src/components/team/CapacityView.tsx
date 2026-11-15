@@ -798,6 +798,7 @@ const CapacityView: React.FC<CapacityViewProps> = ({ initialMode }) => {
       <PageHeader
         icon={BarChart3}
         title="Resource Capacity & Scheduling"
+        subtitle={`${activeMembers.length} Active Engineers • 5-Day Workstation Scheduler & 8-Week Workload Heatmap`}
         actions={
           <div className="flex items-center gap-2 flex-wrap justify-end">
             <div className="flex items-center gap-1">

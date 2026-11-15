@@ -144,6 +144,7 @@ const SettingsView: React.FC = () => {
       <PageHeader
         icon={Settings}
         title="System Configuration & Governance"
+        subtitle="Global Parameters, Baselines, RBAC & Theme Studio"
         actions={
           <div className="flex items-center gap-1 p-0.5 sm:p-1 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl max-w-full overflow-x-auto no-scrollbar shrink">
             <button

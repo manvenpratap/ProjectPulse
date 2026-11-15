@@ -37,6 +37,7 @@ import { updateCardSpotlight } from '../../utils/designSpells';
 import SectionHelpButton from '../shared/SectionHelpButton';
 import PageHeader from '../shared/PageHeader';
 import Button from '../shared/Button';
+import { MotionPage } from '../shared/MotionPage';
 import { motion, AnimatePresence, useReducedMotion, animate } from 'motion/react';
 import { AnimatedMetric, COCKPIT_EASE } from '../shared/AnimatedMetric';
 
@@ -1051,22 +1052,27 @@ export const OverviewView: React.FC = () => {
     );
   };
 
+  const healthStatusLabel = healthScore > 80 ? 'On Track' : healthScore > 50 ? 'At Risk' : 'Critical';
+
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg)]">
+    <MotionPage className="flex flex-col h-full bg-[var(--color-bg)] overflow-hidden">
       <PageHeader
         icon={Presentation}
         title="Executive Overview"
+        subtitle={`${state.name || 'Executive Cockpit'} • Health Index ${healthScore}/100 (${healthStatusLabel}) • ${doneTasks.length}/${totalTasks} Tasks Delivered`}
         primaryAction={
           hasViewAccess('dash') ? (
-            <button 
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => setView('dash')}
-              className="btn-spell-primary h-9 px-3.5 bg-[var(--color-primary-hex)] hover:opacity-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)] text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs transition-opacity"
               aria-label="Navigate to advanced intelligence telemetry"
+              className="h-9 px-3.5 rounded-xl font-bold shadow-xs active:scale-95"
             >
-              <TrendingUp size={15} /> 
+              <TrendingUp size={14} className="mr-1.5" />
               <span>Intelligence Cockpit</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white/20 text-white">G D</kbd>
-            </button>
+              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded bg-white/20 text-white">G D</kbd>
+            </Button>
           ) : undefined
         }
       />
@@ -2387,7 +2393,7 @@ export const OverviewView: React.FC = () => {
       <AnimatePresence>
         {renderDetailModal()}
       </AnimatePresence>
-    </div>
+    </MotionPage>
   );
 };
 

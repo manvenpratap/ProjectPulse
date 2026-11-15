@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useProject } from '../../store/ProjectContext';
 import { RaidItem, Decision } from '../../types';
-import { normRaidImpact, getRaidEffectiveProb, isRaidActive } from '../../utils/projectUtils';
+import { normRaidImpact, getRaidEffectiveProb, isRaidActive, isDecisionPending } from '../../utils/projectUtils';
 import { RAID_STATUSES, DECISION_STATUSES } from '../../utils/stateMachines';
 import { 
   ShieldAlert, 
@@ -826,31 +826,39 @@ const RAIDView: React.FC = () => {
   ];
 
 
+  const activeRaidsCount = raids.filter(r => isRaidActive(r.status)).length;
+  const pendingDecisionsCount = decisions.filter(d => isDecisionPending(d.status)).length;
+
   return (
     <MotionPage className="flex flex-col h-full bg-[var(--color-bg)]">
       <PageHeader
         icon={ShieldAlert}
         title="RAID Register"
+        subtitle={`${activeRaidsCount} Active Items • ${pendingDecisionsCount} Decisions Pending`}
         primaryAction={
           <div className="flex items-center gap-2">
-            <button 
+            <Button 
+              variant="outline"
+              size="sm"
               onClick={() => handleOpenDecisionModal()}
-              className="min-h-[38px] px-3 bg-[var(--color-surface)] border border-[var(--color-divider)] text-[var(--color-text)] hover:bg-[var(--color-surface-2)] rounded-xl text-xs font-semibold flex items-center gap-1.5 active:scale-95 shadow-sm cursor-pointer transition-transform"
+              className="h-9 px-3 rounded-xl font-bold active:scale-95 shadow-2xs"
               aria-label="Log Decision"
             >
-              <FileText size={15} />
+              <FileText size={14} className="mr-1.5" />
               <span className="hidden sm:inline">Log Decision</span>
               <span className="sm:hidden">Decision</span>
-            </button>
-            <button 
+            </Button>
+            <Button 
+              variant="primary"
+              size="sm"
               onClick={() => handleOpenRaidModal()}
-              className="min-h-[38px] px-3.5 bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] rounded-xl text-xs font-bold flex items-center gap-1.5 active:scale-95 shadow-xs cursor-pointer transition-transform"
+              className="h-9 px-3.5 rounded-xl font-bold active:scale-95 shadow-xs"
               aria-label="Log RAID Item"
             >
-              <PlusCircle size={15} />
+              <PlusCircle size={14} className="mr-1.5" />
               <span className="hidden sm:inline">Log RAID Item</span>
               <span className="sm:hidden">RAID</span>
-            </button>
+            </Button>
           </div>
         }
       />

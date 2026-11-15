@@ -551,7 +551,7 @@ export const SprintRetroView: React.FC = () => {
       <PageHeader
         icon={Smile}
         title="Sprint Retrospective"
-        subtitle={selectedSprint}
+        subtitle={`${selectedSprint} • ${retros.length} Retrospective Insights • ${counts.action_item} Action Items`}
         primaryAction={
           <div className="flex items-center gap-2">
             <select

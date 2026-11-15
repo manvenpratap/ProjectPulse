@@ -1230,26 +1230,30 @@ const StepTemplates: React.FC = () => {
       <PageHeader
         icon={BookOpen}
         title="Step Blueprints"
-        subtitle={`${templates.length} Templates`}
+        subtitle={`${templates.length} Step Blueprints & Standard Execution Workflows`}
         primaryAction={
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsPresetsOpen(true)}
               title="Browse standard industry workflow presets"
-              className="h-9 px-3 text-xs font-semibold rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text)] flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="h-9 px-3 text-xs font-semibold rounded-xl"
             >
-              <Sparkles size={13} className="text-amber-500" />
+              <Sparkles size={13} className="text-amber-500 mr-1.5" />
               <span className="hidden sm:inline">ALM Presets</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => fileInputRef.current?.click()}
               title="Import blueprints from JSON"
-              className="h-9 px-2.5 sm:px-3 text-xs font-semibold rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text)] flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="h-9 px-2.5 sm:px-3 text-xs font-semibold rounded-xl"
             >
-              <Upload size={13} className="text-[var(--color-text-muted)]" />
+              <Upload size={13} className="text-[var(--color-text-muted)] mr-1.5" />
               <span className="hidden md:inline">Import</span>
-            </button>
+            </Button>
 
             <Button variant="primary" size="sm" onClick={handleAddTemplate} className="h-9 px-3.5 shadow-xs font-bold active:scale-95">
               <Plus size={15} className="mr-1" /> New Blueprint

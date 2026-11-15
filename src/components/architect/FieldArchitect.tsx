@@ -516,7 +516,7 @@ export const FieldArchitect: React.FC = () => {
     : 'CF_ATTRIBUTE_KEY';
 
   return (
-    <MotionPage className="flex flex-col h-full bg-[var(--color-bg)] relative">
+    <MotionPage className="flex flex-col h-full bg-[var(--color-bg)]">
       {/* Screen reader status announcer (dynamic-sort) */}
       <p role="status" className="sr-only">
         {liveStatus}
@@ -526,6 +526,7 @@ export const FieldArchitect: React.FC = () => {
       <PageHeader
         icon={Database}
         title="Field Architect"
+        subtitle={`${customFields.length} Custom Fields • ${stdCols.length} System Columns (${activeTab.toUpperCase()})`}
         actions={
           <div className="flex items-center gap-2 sm:gap-2.5 flex-nowrap md:flex-wrap">
             {/* Domain Switcher (keep exact accessible names TASKS / DEFECTS / DELIVERIES) */}

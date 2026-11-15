@@ -594,27 +594,32 @@ const RegistryView: React.FC = () => {
       <PageHeader
         icon={ListChecks}
         title="Option Libraries"
+        subtitle={`${keys.length} Taxonomies • ${totalValuesCount} Option Values Across ${totalLinkedFields} Custom Fields`}
         actions={
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setView('fields')}
               title="Open Field Architect to manage custom fields"
-              className="h-9 px-3 text-xs font-semibold rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text)] flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="h-9 px-3 text-xs font-semibold rounded-xl"
             >
-              <Database size={13} className="text-[var(--color-primary-hex)]" />
+              <Database size={13} className="text-[var(--color-primary-hex)] mr-1.5" />
               <span className="hidden sm:inline">Field Architect</span>
-            </button>
+            </Button>
           </div>
         }
         primaryAction={
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => setIsNewLibModalOpen(true)}
             title="Create new custom option library"
-            className="h-9 px-3.5 text-xs font-bold rounded-xl bg-[var(--color-primary-hex)] text-white hover:opacity-95 flex items-center gap-1.5 transition-all shadow-xs active:scale-95 cursor-pointer"
+            className="h-9 px-3.5 text-xs font-bold rounded-xl active:scale-95 shadow-xs"
           >
-            <Plus size={14} />
+            <Plus size={14} className="mr-1.5" />
             <span>Create Library</span>
-          </button>
+          </Button>
         }
       />
 

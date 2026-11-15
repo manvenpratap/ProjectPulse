@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useProject } from '../../store/ProjectContext';
 import { Release, TaskStatus } from '../../types';
-import { fmtDate, todayStr, daysDiff } from '../../utils/projectUtils';
+import { fmtDate, todayStr, daysDiff, pluralize } from '../../utils/projectUtils';
 import { RELEASE_CYCLE, ReleaseStatus } from '../../utils/stateMachines';
 import { 
   Flag, 
@@ -556,7 +556,7 @@ export const ReleaseRoadmap: React.FC = () => {
       <PageHeader
         icon={Flag}
         title="Release Roadmap"
-        subtitle="Govern milestone version lifecycles, mapped scope telemetry, and release date synchronizations"
+        subtitle={`${totalReleases} Configured ${pluralize(totalReleases, 'Release')} • ${activeReleases} Active • ${unmappedTasks} Unmapped Scope`}
         primaryAction={
           <Button variant="primary" size="sm" onClick={openAddModal} className="h-9 px-4 rounded-xl font-bold active:scale-95 shadow-xs">
             <Plus size={15} className="mr-1.5" /> Add Release Version

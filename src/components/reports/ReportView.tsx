@@ -105,6 +105,7 @@ const ReportView: React.FC = () => {
       <PageHeader
         icon={FileText}
         title="Executive Reporting & Board Packs"
+        subtitle={`${state.name || 'Executive Dossier'} • 5 Board Dossiers & CXO Briefing`}
         className="print:hidden"
         primaryAction={
           <Button variant="primary" size="sm" className="h-9 px-3.5 rounded-xl font-bold active:scale-95 shadow-xs flex items-center gap-1.5" onClick={handlePrint}>
@@ -157,9 +158,9 @@ const ReportView: React.FC = () => {
             <div className="w-full bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-2xl sm:rounded-3xl shadow-xl p-4 sm:p-8 md:p-12 print:border-none print:shadow-none min-h-[800px] text-[var(--color-text)]">
               
               {/* Sheet Banner Header */}
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 sm:mb-10 border-b border-[var(--color-divider)] pb-5 sm:pb-8">
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 sm:mb-8 border-b border-[var(--color-divider)] pb-4 sm:pb-6">
                 <div>
-                  <h2 className="text-xl sm:text-3xl font-display font-black tracking-tight text-[var(--color-text)] flex flex-wrap items-center gap-2 sm:gap-3">
+                  <h2 className="text-lg sm:text-2xl font-display font-black tracking-tight text-[var(--color-text)] flex flex-wrap items-center gap-2 sm:gap-3">
                     <span>{state.name}</span>
                     <span className="print:hidden">
                       <SectionHelpButton view="reports" section="Audit Scorecard" label="Status report guide" />

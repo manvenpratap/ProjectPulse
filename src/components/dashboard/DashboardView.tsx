@@ -377,6 +377,7 @@ export const DashboardView: React.FC = () => {
       <PageHeader
         icon={Compass}
         title="Project Intelligence Cockpit"
+        subtitle="Monte Carlo Forecast, Cumulative Flow & Earned Value Management"
         actions={
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-semibold">
