@@ -424,7 +424,10 @@ export const DeliveriesView: React.FC = () => {
                 value={editingTitleVal}
                 onChange={e => setEditingTitleVal(e.target.value)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter') handleCommitTitle(item);
+                  if (e.key === 'Enter') {
+                    if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    handleCommitTitle(item);
+                  }
                   if (e.key === 'Escape') setEditingTitleId(null);
                 }}
                 onBlur={() => handleCommitTitle(item)}

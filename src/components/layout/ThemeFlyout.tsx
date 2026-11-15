@@ -34,6 +34,10 @@ const ThemeFlyout: React.FC<ThemeFlyoutProps> = ({ isOpen, onClose }) => {
     if (cur) {
       const mode = cur.isDark ? 'dark' : 'light';
       document.documentElement.setAttribute('data-color-mode', mode);
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      if (metaColorScheme) {
+        metaColorScheme.setAttribute('content', mode);
+      }
       setColorMode(mode);
     }
   }, [state.theme]);
@@ -43,6 +47,10 @@ const ThemeFlyout: React.FC<ThemeFlyoutProps> = ({ isOpen, onClose }) => {
     runCircularThemeTransition(() => {
       setColorMode(targetMode);
       document.documentElement.setAttribute('data-color-mode', targetMode);
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      if (metaColorScheme) {
+        metaColorScheme.setAttribute('content', targetMode);
+      }
       localStorage.setItem('pp-color-mode', targetMode);
 
       if (targetMode === 'dark') {

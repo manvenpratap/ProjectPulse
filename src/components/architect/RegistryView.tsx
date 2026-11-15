@@ -1110,7 +1110,10 @@ const RegistryView: React.FC = () => {
                               value={editingText}
                               onChange={(e) => setEditingText(e.target.value)}
                               onKeyDown={(e) => {
-                                if (e.key === 'Enter') handleSaveEdit(realIdx);
+                                if (e.key === 'Enter') {
+                                  if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                  handleSaveEdit(realIdx);
+                                }
                                 if (e.key === 'Escape') setEditingIdx(null);
                               }}
                               className="h-8 px-2 bg-[var(--color-surface-2)] border border-[var(--color-primary-hex)] rounded-lg text-xs font-bold text-[var(--color-text)] outline-none flex-1"

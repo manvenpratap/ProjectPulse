@@ -462,7 +462,10 @@ const DefectView: React.FC = () => {
                 value={editingTitleVal}
                 onChange={e => setEditingTitleVal(e.target.value)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter') handleCommitTitle(defect);
+                  if (e.key === 'Enter') {
+                    if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    handleCommitTitle(defect);
+                  }
                   if (e.key === 'Escape') setEditingTitleId(null);
                 }}
                 onBlur={() => handleCommitTitle(defect)}

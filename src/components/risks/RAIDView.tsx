@@ -504,7 +504,10 @@ const RAIDView: React.FC = () => {
                 onChange={e => setEditingTitleVal(e.target.value)}
                 onBlur={() => handleCommitDecisionTitle(d)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter') handleCommitDecisionTitle(d);
+                  if (e.key === 'Enter') {
+                    if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    handleCommitDecisionTitle(d);
+                  }
                   if (e.key === 'Escape') setEditingTitleId(null);
                 }}
                 className="w-full bg-[var(--color-surface)] border border-[var(--color-primary-hex)] text-xs font-bold text-[var(--color-text)] rounded px-1.5 py-0.5 outline-none shadow-xs"
@@ -669,7 +672,10 @@ const RAIDView: React.FC = () => {
                 onChange={e => setEditingTitleVal(e.target.value)}
                 onBlur={() => handleCommitRaidTitle(r)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter') handleCommitRaidTitle(r);
+                  if (e.key === 'Enter') {
+                    if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    handleCommitRaidTitle(r);
+                  }
                   if (e.key === 'Escape') setEditingTitleId(null);
                 }}
                 className="w-full bg-[var(--color-surface)] border border-[var(--color-primary-hex)] text-xs font-bold text-[var(--color-text)] rounded px-1.5 py-0.5 outline-none shadow-xs"

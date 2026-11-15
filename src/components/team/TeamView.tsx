@@ -717,7 +717,10 @@ const TeamView: React.FC = () => {
                   onChange={e => setEditingVal(e.target.value)}
                   onBlur={() => handleCommitEdit(m)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter') handleCommitEdit(m);
+                    if (e.key === 'Enter') {
+                      if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                      handleCommitEdit(m);
+                    }
                     if (e.key === 'Escape') setEditingField(null);
                   }}
                   className="w-full bg-[var(--color-surface)] border border-[var(--color-primary-hex)] text-xs font-bold text-[var(--color-text)] rounded px-1.5 py-0.5 outline-none shadow-xs"
@@ -744,7 +747,10 @@ const TeamView: React.FC = () => {
                   onChange={e => setEditingVal(e.target.value)}
                   onBlur={() => handleCommitEdit(m)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter') handleCommitEdit(m);
+                    if (e.key === 'Enter') {
+                      if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                      handleCommitEdit(m);
+                    }
                     if (e.key === 'Escape') setEditingField(null);
                   }}
                   className="w-full bg-[var(--color-surface)] border border-[var(--color-primary-hex)] text-[10px] font-semibold text-[var(--color-text)] rounded px-1.5 py-0.5 outline-none shadow-xs mt-0.5"

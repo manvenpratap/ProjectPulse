@@ -708,7 +708,10 @@ export const FunctionalMatrix: React.FC = () => {
                 onChange={(e) => setEditingVal(e.target.value)}
                 onBlur={() => handleCommitEdit(f.name, 'name')}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleCommitEdit(f.name, 'name');
+                  if (e.key === 'Enter') {
+                    if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                    handleCommitEdit(f.name, 'name');
+                  }
                   if (e.key === 'Escape') setEditingField(null);
                 }}
                 onClick={(e) => e.stopPropagation()}
@@ -2569,6 +2572,7 @@ export const FunctionalMatrix: React.FC = () => {
                       onChange={e => setScreenSearchQuery(e.target.value)}
                       onKeyDown={e => {
                         if (e.key === 'Enter' && screenSearchQuery.trim()) {
+                          if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
                           e.preventDefault();
                           handleAddScreenToEditForm(screenSearchQuery.trim());
                           setScreenSearchQuery('');

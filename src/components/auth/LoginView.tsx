@@ -133,11 +133,16 @@ export const LoginView: React.FC = () => {
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--color-text-muted)] block">Email Address</label>
+              <label htmlFor="login-email" className="text-xs font-semibold text-[var(--color-text-muted)] block">Email Address</label>
               <div className="relative">
                 <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
                 <input 
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="username"
+                  required
+                  spellCheck={false}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@projectpulse.io"
@@ -148,12 +153,16 @@ export const LoginView: React.FC = () => {
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-semibold text-[var(--color-text-muted)] block">Password</label>
+                <label htmlFor="login-password" className="text-xs font-semibold text-[var(--color-text-muted)] block">Password</label>
               </div>
               <div className="relative">
                 <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)]" />
                 <input 
+                  id="login-password"
+                  name="password"
                   type="password"
+                  autoComplete="current-password"
+                  required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"

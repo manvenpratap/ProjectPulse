@@ -135,6 +135,10 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const savedColorMode = localStorage.getItem('pp-color-mode');
     if (savedColorMode) {
       document.documentElement.setAttribute('data-color-mode', savedColorMode);
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      if (metaColorScheme) {
+        metaColorScheme.setAttribute('content', savedColorMode);
+      }
     }
 
     const { view: urlView, subTab: urlSubTab } = getRouteFromURL();

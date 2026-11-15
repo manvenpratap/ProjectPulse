@@ -672,7 +672,10 @@ const StepTemplates: React.FC = () => {
                   onChange={(e) => setEditingVal(e.target.value)}
                   onBlur={() => handleCommitEdit(tpl.name)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleCommitEdit(tpl.name);
+                    if (e.key === 'Enter') {
+                      if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                      handleCommitEdit(tpl.name);
+                    }
                     if (e.key === 'Escape') setEditingField(null);
                   }}
                   onClick={(e) => e.stopPropagation()}

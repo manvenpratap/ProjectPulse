@@ -593,11 +593,22 @@ html {
   overscroll-behavior: none;
 }
 
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
 html[data-color-mode="dark"] {
   color-scheme: dark;
 }
 
-html:not([data-color-mode="dark"]) {
+html[data-color-mode="light"] {
   color-scheme: light;
 }
 
@@ -712,27 +723,32 @@ button, a, [role="button"], .tappable {
 }
 
 /* Custom Scrollbars */
-.custom-scroll, [data-scroll-container] {
+:root, .custom-scroll, [data-scroll-container] {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-}
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-divider) transparent;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-divider);
-  border-radius: 10px;
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-text-faint);
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-divider);
+    border-radius: 10px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-text-faint);
+    }
   }
 }
 
