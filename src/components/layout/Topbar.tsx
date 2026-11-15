@@ -634,7 +634,7 @@ const Topbar: React.FC<TopbarProps> = ({ toggleSidebar }) => {
             >
               <Bell size={18} />
               {smartAlerts.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-red-500 text-white rounded-full text-[9px] font-black flex items-center justify-center border-2 border-[var(--color-surface)] shadow-2xs">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 bg-red-500 text-white rounded-full text-[9px] font-black flex items-center justify-center border-2 border-[var(--color-surface)] shadow-2xs pointer-events-none tabular-nums">
                   {smartAlerts.length > 9 ? '9+' : smartAlerts.length}
                 </span>
               )}
