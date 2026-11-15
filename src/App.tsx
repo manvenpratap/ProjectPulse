@@ -13,7 +13,6 @@ import AccessDenied from './components/auth/AccessDenied';
 import AccessManagerModal from './components/auth/AccessManagerModal';
 import CxoEmailModal from './components/reports/CxoEmailModal';
 import { ToastContainer } from './components/shared/Toast';
-import { BreakUiToggle } from './components/shared/BreakUiToggle';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import TaskView from './components/tasks/TaskView';
 import TimelineView from './components/timeline/TimelineView';
@@ -336,9 +335,6 @@ const MainApp: React.FC = () => {
         isOpen={isCxoEmailOpen}
         onClose={() => setIsCxoEmailOpen(false)}
       />
-
-      {/* Dev-Only Break-UI Worst-Case Dataset Switcher */}
-      {(import.meta as any).env?.DEV !== false && <BreakUiToggle />}
 
       {/* Global Toast Notifications */}
       <ToastContainer />

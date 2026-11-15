@@ -812,8 +812,8 @@
     "hash": "d2372a0ae9aa60abb8d03e7f06bf9194"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/App.tsx": {
-    "mtime": 1794718060.9404378,
-    "hash": "c64c7d7e01426e4dded65dae34c7e7f0"
+    "mtime": 1794729695.1840718,
+    "hash": "ad58c4482ebd4d948b74c1be30d21793"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/main.tsx": {
     "mtime": 1794069784.6498976,
@@ -822,10 +822,6 @@
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/types/index.ts": {
     "mtime": 1794368652.6382096,
     "hash": "6460070d9a313a72af4c7f30bfe89fd6"
-  },
-  "/Volumes/Study/Projects/ProjectPulse 2.0/src/test/worstCaseFixture.ts": {
-    "mtime": 1794718005.3717873,
-    "hash": "4ea6532af3e0ea3724265df7a3e1965b"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/config/navigation.ts": {
     "mtime": 1794414290.952575,
@@ -864,7 +860,7 @@
     "hash": "2586cb19c1d92aa1402dbcf1e8ad14c9"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/tasks/TaskGrid.tsx": {
-    "mtime": 1794724589.1902652,
+    "mtime": 1794729752.9868658,
     "hash": "12105f3941a0fddbe90c77327ef23c3a"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/tasks/TaskModal.tsx": {
@@ -872,7 +868,7 @@
     "hash": "63535049c5a5f6d0d56c751defa03634"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/tasks/TaskView.tsx": {
-    "mtime": 1794723890.306198,
+    "mtime": 1794729610.5333903,
     "hash": "a7bb17364c7906cc0d5e25cce0512c04"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/auth/AccessManagerModal.tsx": {
@@ -928,12 +924,8 @@
     "hash": "2c36cca6c61bc2b7460b7a5efb6462b9"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/TablePagination.tsx": {
-    "mtime": 1794724727.9477842,
+    "mtime": 1794729610.771249,
     "hash": "1e6f1d7b578971215805fadd5d6b5a6c"
-  },
-  "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/BreakUiToggle.tsx": {
-    "mtime": 1794718020.5861576,
-    "hash": "66218ee23949a2fe649be435cdc41a0f"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/AnimatedMetric.tsx": {
     "mtime": 1794624367.6523905,
@@ -960,7 +952,7 @@
     "hash": "dec7a417ea2163466393db7c7b0b97b7"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/DataTable.tsx": {
-    "mtime": 1794724708.5928223,
+    "mtime": 1794729610.6707373,
     "hash": "d5f4b14c158b8e383a1710b8246a9509"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/MobileLaunchQrModal.tsx": {
@@ -988,7 +980,7 @@
     "hash": "18994050e093ed339802aa8b0bbc1fba"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/defects/DefectView.tsx": {
-    "mtime": 1794724100.8272033,
+    "mtime": 1794729610.2857475,
     "hash": "5483184c8514d7bcc13e515feed639ee"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/defects/DefectModal.tsx": {
