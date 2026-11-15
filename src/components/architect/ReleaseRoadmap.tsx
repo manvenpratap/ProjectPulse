@@ -643,7 +643,6 @@ export const ReleaseRoadmap: React.FC = () => {
             onToggleSelectAll={handleToggleSelectAll}
             isAllSelected={selectedReleaseIds.size === filteredReleases.length && filteredReleases.length > 0}
             showRowNumbers={true}
-            stickyFirstColumn={true}
             enableColumnVisibility={true}
             columnVisibilityStorageKey="pp_release_table_cols"
             tableLabel="Release Milestones"

@@ -2006,7 +2006,6 @@ export const FunctionalMatrix: React.FC = () => {
             }
             pagination={pagination}
             itemLabel="features"
-            stickyFirstColumn={true}
             onRowClick={(f) => setSelectedFeature(f)}
             rowClassName={(f) => {
               const mObj = featureMetrics[f.name];

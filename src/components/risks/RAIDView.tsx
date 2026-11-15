@@ -1275,7 +1275,6 @@ const RAIDView: React.FC = () => {
                 itemLabel="decisions"
                 density={density}
                 onDensityChange={setDensity}
-                stickyFirstColumn={true}
                 onRowClick={(d) => setPeekDecisionId(d.id)}
                 maxHeight="max-h-[calc(100vh-320px)]"
                 emptyMessage={<div className="py-8 text-center text-xs text-[var(--color-text-faint)]">No decisions registered.</div>}
@@ -1394,7 +1393,6 @@ const RAIDView: React.FC = () => {
                 itemLabel="RAID items"
                 density={density}
                 onDensityChange={setDensity}
-                stickyFirstColumn={true}
                 onRowClick={(r) => setPeekRaidId(r.id)}
                 rowClassName={(r) => (r.severity?.includes('Critical') || r.severity?.includes('S1')) ? "bg-rose-500/[0.02]" : ""}
                 maxHeight="max-h-[calc(100vh-320px)]"

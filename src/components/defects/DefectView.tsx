@@ -1107,7 +1107,6 @@ const DefectView: React.FC = () => {
             onToggleSelectAll={toggleSelectAll}
             isAllSelected={isAllSelected}
             showRowNumbers
-            stickyFirstColumn
             pagination={pagination}
             itemLabel="defects"
             onRowClick={(defect) => setPeekDefectId(defect.id)}

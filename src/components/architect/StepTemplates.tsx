@@ -1738,7 +1738,6 @@ const StepTemplates: React.FC = () => {
             showRowNumbers
             pagination={pagination}
             itemLabel="blueprints"
-            stickyFirstColumn
             onRowClick={(tpl) => setPeekTemplateName(tpl.name)}
             mobileCardRenderer={(tpl) => {
               const i = templates.findIndex(t => t.name === tpl.name);

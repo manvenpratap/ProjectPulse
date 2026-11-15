@@ -92,7 +92,6 @@ export interface DataTableProps<T> {
   // Customization
   onRowClick?: (item: T, event: ReactMouseEvent) => void;
   rowClassName?: (item: T, index: number) => string | undefined | false;
-  stickyFirstColumn?: boolean;
 
   // Loading & Skeletons
   isLoading?: boolean;
@@ -153,7 +152,6 @@ export function DataTable<T>({
   renderSubRows,
   onRowClick,
   rowClassName,
-  stickyFirstColumn = false,
   isLoading = false,
   skeletonRowCount = 5,
   emptyTitle,
@@ -393,15 +391,6 @@ export function DataTable<T>({
     }
     return String(index);
   };
-
-  // Calculate sticky left offsets for frozen primary column
-  let selOffset = 0;
-  if (selectable) selOffset += 40; // w-10 = 40px
-  let numOffset = selOffset;
-  if (showRowNumbers) numOffset += 44; // w-11 = 44px
-  let expOffset = numOffset;
-  if (hasExpand) expOffset += 32; // w-8 = 32px
-  const col0Offset = expOffset;
 
   return (
     <div 
@@ -694,8 +683,8 @@ export function DataTable<T>({
               {/* Checkbox Header */}
               {selectable && (
                 <th 
-                  style={{ width: 40, minWidth: 40, maxWidth: 40, ...(stickyFirstColumn ? { position: 'sticky', left: 0, zIndex: 30 } : {}) }}
-                  className={clsx("px-2.5 w-10 text-center", headPadY, stickyFirstColumn && "bg-[var(--color-surface)]")}
+                  style={{ width: 40, minWidth: 40, maxWidth: 40 }}
+                  className={clsx("px-2.5 w-10 text-center", headPadY)}
                 >
                   <input
                     type="checkbox"
@@ -710,8 +699,8 @@ export function DataTable<T>({
               {/* Row Number Header (#) */}
               {showRowNumbers && (
                 <th 
-                  style={{ width: 44, minWidth: 44, maxWidth: 44, ...(stickyFirstColumn ? { position: 'sticky', left: selOffset, zIndex: 30 } : {}) }}
-                  className={clsx("px-2 w-11 text-center td-rn font-mono text-[10px] tabular-nums", headPadY, stickyFirstColumn && "bg-[var(--color-surface)]")} 
+                  style={{ width: 44, minWidth: 44, maxWidth: 44 }}
+                  className={clsx("px-2 w-11 text-center td-rn font-mono text-[10px] tabular-nums", headPadY)} 
                   title="Sequential row index"
                 >
                   #
@@ -721,16 +710,15 @@ export function DataTable<T>({
               {/* Expand Toggle Header */}
               {hasExpand && (
                 <th 
-                  style={{ width: 32, minWidth: 32, maxWidth: 32, ...(stickyFirstColumn ? { position: 'sticky', left: numOffset, zIndex: 30 } : {}) }}
-                  className={clsx("px-1 w-8 text-center", headPadY, stickyFirstColumn && "bg-[var(--color-surface)]")} 
+                  style={{ width: 32, minWidth: 32, maxWidth: 32 }}
+                  className={clsx("px-1 w-8 text-center", headPadY)} 
                   title="Expand or collapse rows" 
                 />
               )}
 
               {/* Data Columns */}
-              {visibleColumns.map((col, cIdx) => {
+              {visibleColumns.map((col) => {
                 const isSorted = sortField && sortField === (col.sortKey || col.id);
-                const isFrozenCol = stickyFirstColumn && cIdx === 0;
                 const alignClass = 
                   col.align === 'center' ? 'px-2 text-center' :
                   col.align === 'right' ? 'px-3 text-right tabular-nums' :
@@ -745,14 +733,12 @@ export function DataTable<T>({
                   <th
                     key={col.id}
                     onClick={col.sortable && onSort ? () => onSort(col.sortKey || col.id) : undefined}
-                    style={isFrozenCol ? { position: 'sticky', left: col0Offset, zIndex: 30 } : undefined}
                     className={clsx(
                       headPadY,
                       "whitespace-nowrap transition-colors select-none",
                       alignClass,
                       col.width,
                       col.sortable && onSort && "cursor-pointer hover:bg-[var(--color-surface-2)]",
-                      isFrozenCol && "bg-[var(--color-surface)] border-r border-[var(--color-divider)] shadow-[3px_0_8px_-3px_rgba(0,0,0,0.12)]",
                       col.headerClassName
                     )}
                     title={col.headerTitle}
@@ -775,24 +761,23 @@ export function DataTable<T>({
               <tr className="bg-[var(--color-surface-2)] border-b border-[var(--color-divider)] text-xs shadow-xs">
                 {selectable && (
                   <th 
-                    style={{ width: 40, minWidth: 40, maxWidth: 40, ...(stickyFirstColumn ? { position: 'sticky', left: 0, zIndex: 25 } : {}) }}
-                    className={clsx("p-1 w-10", stickyFirstColumn && "bg-[var(--color-surface-2)]")} 
+                    style={{ width: 40, minWidth: 40, maxWidth: 40 }}
+                    className="p-1 w-10" 
                   />
                 )}
                 {showRowNumbers && (
                   <th 
-                    style={{ width: 44, minWidth: 44, maxWidth: 44, ...(stickyFirstColumn ? { position: 'sticky', left: selOffset, zIndex: 25 } : {}) }}
-                    className={clsx("p-1 w-11", stickyFirstColumn && "bg-[var(--color-surface-2)]")} 
+                    style={{ width: 44, minWidth: 44, maxWidth: 44 }}
+                    className="p-1 w-11" 
                   />
                 )}
                 {hasExpand && (
                   <th 
-                    style={{ width: 32, minWidth: 32, maxWidth: 32, ...(stickyFirstColumn ? { position: 'sticky', left: numOffset, zIndex: 25 } : {}) }}
-                    className={clsx("p-1 w-8", stickyFirstColumn && "bg-[var(--color-surface-2)]")} 
+                    style={{ width: 32, minWidth: 32, maxWidth: 32 }}
+                    className="p-1 w-8" 
                   />
                 )}
-                {visibleColumns.map((col, cIdx) => {
-                  const isFrozenCol = stickyFirstColumn && cIdx === 0;
+                {visibleColumns.map((col) => {
                   const alignClass = 
                     col.align === 'center' ? 'text-center' :
                     col.align === 'right' ? 'text-right' :
@@ -801,11 +786,9 @@ export function DataTable<T>({
                   return (
                     <th 
                       key={`filter-${col.id}`} 
-                      style={isFrozenCol ? { position: 'sticky', left: col0Offset, zIndex: 25 } : undefined}
                       className={clsx(
                         "p-1", 
                         alignClass, 
-                        isFrozenCol && "bg-[var(--color-surface-2)] border-r border-[var(--color-divider)] shadow-[3px_0_8px_-3px_rgba(0,0,0,0.12)]",
                         col.headerClassName
                       )}
                     >
@@ -831,51 +814,46 @@ export function DataTable<T>({
                 >
                   {selectable && (
                     <td 
-                      style={{ width: 40, minWidth: 40, maxWidth: 40, ...(stickyFirstColumn ? { position: 'sticky', left: 0, zIndex: 10 } : {}) }}
-                      className={clsx("px-2.5 w-10 text-center", padY, stickyFirstColumn && "bg-[var(--color-surface)]")}
+                      style={{ width: 40, minWidth: 40, maxWidth: 40 }}
+                      className={clsx("px-2.5 w-10 text-center", padY)}
                     >
                       <div className="w-4 h-4 mx-auto rounded bg-[var(--color-surface-2)]" />
                     </td>
                   )}
                   {showRowNumbers && (
                     <td 
-                      style={{ width: 44, minWidth: 44, maxWidth: 44, ...(stickyFirstColumn ? { position: 'sticky', left: selOffset, zIndex: 10 } : {}) }}
-                      className={clsx("px-2 w-11 text-center", padY, stickyFirstColumn && "bg-[var(--color-surface)]")}
+                      style={{ width: 44, minWidth: 44, maxWidth: 44 }}
+                      className={clsx("px-2 w-11 text-center", padY)}
                     >
                       <div className="w-5 h-3 mx-auto rounded bg-[var(--color-surface-2)]" />
                     </td>
                   )}
                   {hasExpand && (
                     <td 
-                      style={{ width: 32, minWidth: 32, maxWidth: 32, ...(stickyFirstColumn ? { position: 'sticky', left: numOffset, zIndex: 10 } : {}) }}
-                      className={clsx("px-1 w-8 text-center", padY, stickyFirstColumn && "bg-[var(--color-surface)]")}
+                      style={{ width: 32, minWidth: 32, maxWidth: 32 }}
+                      className={clsx("px-1 w-8 text-center", padY)}
                     >
                       <div className="w-3.5 h-3.5 mx-auto rounded bg-[var(--color-surface-2)]" />
                     </td>
                   )}
-                  {visibleColumns.map((col, cIdx) => {
-                    const isFrozenCol = stickyFirstColumn && cIdx === 0;
-                    return (
-                      <td 
-                        key={`skeleton-col-${col.id}-${cIdx}`} 
-                        style={isFrozenCol ? { position: 'sticky', left: col0Offset, zIndex: 10 } : undefined}
+                  {visibleColumns.map((col, cIdx) => (
+                    <td 
+                      key={`skeleton-col-${col.id}-${cIdx}`} 
+                      className={clsx(
+                        padY, 
+                        "px-3"
+                      )}
+                    >
+                      <div
                         className={clsx(
-                          padY, 
-                          "px-3",
-                          isFrozenCol && "bg-[var(--color-surface)] border-r border-[var(--color-divider)] shadow-[3px_0_8px_-3px_rgba(0,0,0,0.12)]"
+                          "h-3.5 rounded-md bg-[var(--color-surface-2)]",
+                          cIdx === 0 ? "w-2/3" : cIdx % 2 === 0 ? "w-3/4" : "w-1/2",
+                          col.align === 'right' && "ml-auto",
+                          col.align === 'center' && "mx-auto"
                         )}
-                      >
-                        <div
-                          className={clsx(
-                            "h-3.5 rounded-md bg-[var(--color-surface-2)]",
-                            cIdx === 0 ? "w-2/3" : cIdx % 2 === 0 ? "w-3/4" : "w-1/2",
-                            col.align === 'right' && "ml-auto",
-                            col.align === 'center' && "mx-auto"
-                          )}
-                        />
-                      </td>
-                    );
-                  })}
+                      />
+                    </td>
+                  ))}
                 </tr>
               ))
             ) : (
@@ -901,12 +879,10 @@ export function DataTable<T>({
                       {/* Checkbox Cell */}
                       {selectable && (
                         <td 
-                          style={{ width: 40, minWidth: 40, maxWidth: 40, ...(stickyFirstColumn ? { position: 'sticky', left: 0, zIndex: 10 } : {}) }}
+                          style={{ width: 40, minWidth: 40, maxWidth: 40 }}
                           className={clsx(
                             "px-2.5 w-10 text-center", 
-                            padY,
-                            stickyFirstColumn && "bg-[var(--color-surface)] group-hover:bg-[var(--color-surface-2)]",
-                            isSelected && stickyFirstColumn && "bg-[var(--color-primary-highlight-hex)]/40"
+                            padY
                           )} 
                           onClick={e => e.stopPropagation()}
                         >
@@ -923,12 +899,10 @@ export function DataTable<T>({
                       {/* Row Number Cell */}
                       {showRowNumbers && (
                         <td 
-                          style={{ width: 44, minWidth: 44, maxWidth: 44, ...(stickyFirstColumn ? { position: 'sticky', left: selOffset, zIndex: 10 } : {}) }}
+                          style={{ width: 44, minWidth: 44, maxWidth: 44 }}
                           className={clsx(
                             "px-2 w-11 text-center td-rn font-mono text-[10px] tabular-nums text-[var(--color-text-faint)]", 
-                            padY,
-                            stickyFirstColumn && "bg-[var(--color-surface)] group-hover:bg-[var(--color-surface-2)]",
-                            isSelected && stickyFirstColumn && "bg-[var(--color-primary-highlight-hex)]/40"
+                            padY
                           )}
                         >
                           {baseStartIndex + idx + 1}
@@ -938,12 +912,10 @@ export function DataTable<T>({
                       {/* Expand Button Cell */}
                       {hasExpand && (
                         <td 
-                          style={{ width: 32, minWidth: 32, maxWidth: 32, ...(stickyFirstColumn ? { position: 'sticky', left: numOffset, zIndex: 10 } : {}) }}
+                          style={{ width: 32, minWidth: 32, maxWidth: 32 }}
                           className={clsx(
                             "px-1 w-8 text-center", 
-                            padY,
-                            stickyFirstColumn && "bg-[var(--color-surface)] group-hover:bg-[var(--color-surface-2)]",
-                            isSelected && stickyFirstColumn && "bg-[var(--color-primary-highlight-hex)]/40"
+                            padY
                           )} 
                           onClick={e => e.stopPropagation()}
                         >
@@ -963,8 +935,7 @@ export function DataTable<T>({
                       )}
 
                       {/* Data Cells */}
-                      {visibleColumns.map((col, cIdx) => {
-                        const isFrozenCol = stickyFirstColumn && cIdx === 0;
+                      {visibleColumns.map((col) => {
                         const alignClass = 
                           col.align === 'center' ? 'px-2 text-center' :
                           col.align === 'right' ? 'px-3 text-right tabular-nums' :
@@ -973,14 +944,11 @@ export function DataTable<T>({
                         return (
                           <td
                             key={col.id}
-                            style={isFrozenCol ? { position: 'sticky', left: col0Offset, zIndex: 10 } : undefined}
                             className={clsx(
                               padY, 
                               alignClass, 
                               col.width,
-                              col.className,
-                              isFrozenCol && "bg-[var(--color-surface)] group-hover:bg-[var(--color-surface-2)] border-r border-[var(--color-divider)] shadow-[3px_0_8px_-3px_rgba(0,0,0,0.12)]",
-                              isSelected && isFrozenCol && "bg-[var(--color-primary-highlight-hex)]/40"
+                              col.className
                             )}
                             onClick={col.onClick ? (e) => { e.stopPropagation(); col.onClick!(item, e); } : undefined}
                           >

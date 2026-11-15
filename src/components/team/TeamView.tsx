@@ -1959,7 +1959,6 @@ const TeamView: React.FC = () => {
                 </div>
               }
               minWidth="w-full"
-              stickyFirstColumn={true}
               onRowClick={(m) => setPeekMemberId(m.id)}
             />
           )}

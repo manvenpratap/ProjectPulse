@@ -1400,7 +1400,6 @@ const TaskGrid: FC<TaskGridProps> = ({
         showRowNumbers
         pagination={pagination}
         itemLabel="tasks"
-        stickyFirstColumn
         containerClassName={mobileViewMode === 'matrix' ? 'block' : 'hidden lg:block'}
         canExpand={(task) => task.subtasks.length > 0}
         isExpanded={(task) => expandedTasks.has(task.id)}

@@ -517,7 +517,6 @@ export const BaselineManager: React.FC = () => {
               }
             }}
             showRowNumbers
-            stickyFirstColumn
             pagination={pagination}
             itemLabel="baseline tasks"
             tableLabel="Baseline Schedule Comparison"

@@ -764,7 +764,6 @@ export const SprintRetroView: React.FC = () => {
               onToggleSelectAll={handleToggleSelectAll}
               isAllSelected={selectedItemIds.size === filteredItems.length && filteredItems.length > 0}
               showRowNumbers={true}
-              stickyFirstColumn={true}
               enableColumnVisibility={true}
               columnVisibilityStorageKey="pp_retro_table_cols"
               density={density}

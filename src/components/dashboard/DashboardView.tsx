@@ -747,7 +747,6 @@ export const DashboardView: React.FC = () => {
                   columns={criticalPathColumns}
                   showRowNumbers={false}
                   density="compact"
-                  stickyFirstColumn
                   onRowClick={(t) => setView('tasks')}
                   tableLabel="Critical Path Tasks at Risk"
                 />

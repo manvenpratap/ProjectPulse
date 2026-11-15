@@ -855,7 +855,6 @@ const LogView: React.FC = () => {
                   </button>
                 </div>
               }
-              stickyFirstColumn={true}
               sortField={sortField}
               sortAsc={sortAsc}
               onSort={handleSort}
