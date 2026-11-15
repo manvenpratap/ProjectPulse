@@ -42,37 +42,57 @@ import { motion, AnimatePresence, useReducedMotion, animate } from 'motion/react
 import { AnimatedMetric, COCKPIT_EASE } from '../shared/AnimatedMetric';
 
 /**
- * 180-degree avionics speedometer dial using spring-animated trigonometric coordinates
- * rather than CSS transform so prefers-reduced-motion never snaps the needle to 0 deg.
+ * 180-degree avionics speedometer dial using spring-animated aerodynamic polygon needle
+ * and trigonometric coordinates rather than CSS transform so prefers-reduced-motion never snaps to 0 deg.
  */
 const ConfidenceSpeedometer: React.FC<{
   value: number;
   triggerKey: number;
   reducedMotion: boolean;
 }> = ({ value, triggerKey, reducedMotion }) => {
-  const lineRef = useRef<SVGLineElement>(null);
+  const polyRef = useRef<SVGPolygonElement>(null);
   const tipRef = useRef<SVGCircleElement>(null);
 
-  const calcCoords = (pct: number) => {
+  const calcGeom = (pct: number) => {
     const clamped = Math.max(0, Math.min(100, pct));
     const rad = ((100 - clamped) / 100) * Math.PI;
+    const cx = 110;
+    const cy = 96;
+    const rTip = 66;
+    const rTail = 12;
+    const w = 2.8;
+
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+
+    const xTip = cx + rTip * cos;
+    const yTip = cy - rTip * sin;
+
+    const xTail = cx - rTail * cos;
+    const yTail = cy + rTail * sin;
+
+    const xLeft = cx - w * sin;
+    const yLeft = cy - w * cos;
+
+    const xRight = cx + w * sin;
+    const yRight = cy + w * cos;
+
     return {
-      x: 100 + 65 * Math.cos(rad),
-      y: 100 - 65 * Math.sin(rad)
+      tip: { x: xTip, y: yTip },
+      polygon: `${xTip.toFixed(2)},${yTip.toFixed(2)} ${xRight.toFixed(2)},${yRight.toFixed(2)} ${xTail.toFixed(2)},${yTail.toFixed(2)} ${xLeft.toFixed(2)},${yLeft.toFixed(2)}`
     };
   };
 
-  const target = calcCoords(value);
+  const target = calcGeom(value);
 
   useEffect(() => {
-    const lineEl = lineRef.current;
+    const polyEl = polyRef.current;
     const tipEl = tipRef.current;
-    if (!lineEl || !tipEl) return;
+    if (!polyEl || !tipEl) return;
     if (reducedMotion) {
-      lineEl.setAttribute('x2', target.x.toFixed(2));
-      lineEl.setAttribute('y2', target.y.toFixed(2));
-      tipEl.setAttribute('cx', target.x.toFixed(2));
-      tipEl.setAttribute('cy', target.y.toFixed(2));
+      polyEl.setAttribute('points', target.polygon);
+      tipEl.setAttribute('cx', target.tip.x.toFixed(2));
+      tipEl.setAttribute('cy', target.tip.y.toFixed(2));
       return;
     }
     const controls = animate(0, value, {
@@ -81,70 +101,169 @@ const ConfidenceSpeedometer: React.FC<{
       damping: 13,
       mass: 1,
       onUpdate: (latest) => {
-        const pt = calcCoords(latest);
-        lineEl.setAttribute('x2', pt.x.toFixed(2));
-        lineEl.setAttribute('y2', pt.y.toFixed(2));
-        tipEl.setAttribute('cx', pt.x.toFixed(2));
-        tipEl.setAttribute('cy', pt.y.toFixed(2));
+        const pt = calcGeom(latest);
+        polyEl.setAttribute('points', pt.polygon);
+        tipEl.setAttribute('cx', pt.tip.x.toFixed(2));
+        tipEl.setAttribute('cy', pt.tip.y.toFixed(2));
       }
     });
     return () => controls.stop();
-  }, [value, triggerKey, reducedMotion, target.x, target.y]);
+  }, [value, triggerKey, reducedMotion, target.polygon, target.tip.x, target.tip.y]);
 
   const activeColor = value > 75 ? '#10b981' : value > 50 ? '#f59e0b' : '#ef4444';
+  const trackLength = 232.5;
 
   return (
-    <svg viewBox="0 0 200 120" className="w-full h-full overflow-visible" role="img" aria-label="Delivery confidence speedometer gauge">
-      {/* Precision Rim Tick Marks */}
-      {[0, 25, 50, 75, 100].map((pct) => {
+    <svg viewBox="0 0 220 108" className="w-full h-full overflow-visible" role="img" aria-label="Delivery confidence speedometer gauge">
+      <defs>
+        {/* Luminous dynamic gradient across the active speedometer sweep */}
+        <linearGradient id="confidenceGaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#ef4444" />
+          <stop offset="38%" stopColor="#f59e0b" />
+          <stop offset="75%" stopColor="#10b981" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+
+        {/* Ambient Glow Filter for high-tech telemetry */}
+        <filter id="dialGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        {/* Drop shadow for physical needle elevation */}
+        <filter id="needleShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" floodColor="rgba(0,0,0,0.32)" />
+        </filter>
+
+        {/* Needle Tip Radiant Glow */}
+        <filter id="tipGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        {/* Subtle Ambient Backlight Aura */}
+        <radialGradient id="dialBacklight" cx="50%" cy="100%" r="85%">
+          <stop offset="0%" stopColor={activeColor} stopOpacity="0.14" />
+          <stop offset="60%" stopColor={activeColor} stopOpacity="0.03" />
+          <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Ambient Instrument Backlight Disc */}
+      <circle cx="110" cy="96" r="74" fill="url(#dialBacklight)" />
+
+      {/* Outer Dashed Precision Bezel Ring */}
+      <path
+        d="M 25 96 A 85 85 0 0 1 195 96"
+        fill="none"
+        stroke="var(--color-divider)"
+        strokeWidth="1"
+        strokeDasharray="2 3"
+        opacity="0.6"
+      />
+
+      {/* Precision Calibrated Ticks */}
+      {[0, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100].map((pct) => {
         const rad = ((100 - pct) / 100) * Math.PI;
-        const inner = 84;
-        const outer = 90;
+        const isMajor = pct === 0 || pct === 25 || pct === 50 || pct === 75 || pct === 100;
+        const rIn = isMajor ? 79 : 80;
+        const rOut = isMajor ? 86 : 84;
         return (
           <line
             key={pct}
-            x1={100 + inner * Math.cos(rad)}
-            y1={100 - inner * Math.sin(rad)}
-            x2={100 + outer * Math.cos(rad)}
-            y2={100 - outer * Math.sin(rad)}
-            stroke="var(--color-text-muted)"
-            strokeOpacity="0.4"
-            strokeWidth="1.5"
+            x1={110 + rIn * Math.cos(rad)}
+            y1={96 - rIn * Math.sin(rad)}
+            x2={110 + rOut * Math.cos(rad)}
+            y2={96 - rOut * Math.sin(rad)}
+            stroke={isMajor ? "var(--color-text)" : "var(--color-text-muted)"}
+            strokeOpacity={isMajor ? "0.6" : "0.3"}
+            strokeWidth={isMajor ? "1.6" : "1"}
             strokeLinecap="round"
           />
         );
       })}
-      {/* Gauge Background Track (180 deg) */}
-      <path d="M 25 100 A 75 75 0 0 1 175 100" fill="none" stroke="var(--color-surface-2)" strokeWidth="14" strokeLinecap="round" />
-      <path d="M 25 100 A 75 75 0 0 1 55 42" fill="none" stroke="#ef4444" strokeWidth="14" strokeOpacity="0.22" />
-      <path d="M 55 42 A 75 75 0 0 1 145 42" fill="none" stroke="#f59e0b" strokeWidth="14" strokeOpacity="0.22" />
-      <path d="M 145 42 A 75 75 0 0 1 175 100" fill="none" stroke="#10b981" strokeWidth="14" strokeOpacity="0.28" />
-      {/* Active Colored Arc */}
+
+      {/* Numeric Scale Anchors (0%, 50%, 100%) */}
+      <text x="17" y="99" textAnchor="end" className="text-[8px] font-mono font-bold fill-[var(--color-text-faint)] select-none">
+        0%
+      </text>
+      <text x="110" y="6" textAnchor="middle" className="text-[8px] font-mono font-bold fill-[var(--color-text-faint)] select-none">
+        50%
+      </text>
+      <text x="203" y="99" textAnchor="start" className="text-[8px] font-mono font-bold fill-[var(--color-text-faint)] select-none">
+        100%
+      </text>
+
+      {/* Passive Background Track (R=74, 180 deg) */}
+      <path
+        d="M 36 96 A 74 74 0 0 1 184 96"
+        fill="none"
+        stroke="var(--color-surface-2)"
+        strokeWidth="9"
+        strokeLinecap="round"
+      />
+
+      {/* Segmented Color Threshold Underlays */}
+      <path d="M 36 96 A 74 74 0 0 1 76.4 30.1" fill="none" stroke="#ef4444" strokeWidth="9" strokeOpacity="0.18" />
+      <path d="M 76.4 30.1 A 74 74 0 0 1 153.5 36.1" fill="none" stroke="#f59e0b" strokeWidth="9" strokeOpacity="0.18" />
+      <path d="M 153.5 36.1 A 74 74 0 0 1 184 96" fill="none" stroke="#10b981" strokeWidth="9" strokeOpacity="0.22" />
+
+      {/* Glowing Bloom Underlayer for Active Arc */}
       <motion.path
-        d="M 25 100 A 75 75 0 0 1 175 100"
+        d="M 36 96 A 74 74 0 0 1 184 96"
         fill="none"
         stroke={activeColor}
-        strokeWidth="14"
+        strokeWidth="13"
         strokeLinecap="round"
-        strokeDasharray={236}
-        initial={reducedMotion ? false : { strokeDashoffset: 236 }}
-        animate={{ strokeDashoffset: 236 - (236 * value) / 100 }}
+        strokeOpacity="0.28"
+        filter="url(#dialGlow)"
+        strokeDasharray={trackLength}
+        initial={reducedMotion ? false : { strokeDashoffset: trackLength }}
+        animate={{ strokeDashoffset: trackLength - (trackLength * value) / 100 }}
         transition={{ duration: reducedMotion ? 0.1 : 0.85, ease: COCKPIT_EASE }}
       />
-      {/* Pivot Center Pin */}
-      <circle cx="100" cy="100" r="7" fill="var(--color-text)" />
-      {/* Spring-Driven Trig Needle */}
-      <line
-        ref={lineRef}
-        x1="100"
-        y1="100"
-        x2={target.x}
-        y2={target.y}
-        stroke="var(--color-text)"
-        strokeWidth="3"
+
+      {/* Active Sharp Arc */}
+      <motion.path
+        d="M 36 96 A 74 74 0 0 1 184 96"
+        fill="none"
+        stroke="url(#confidenceGaugeGradient)"
+        strokeWidth="8"
         strokeLinecap="round"
+        strokeDasharray={trackLength}
+        initial={reducedMotion ? false : { strokeDashoffset: trackLength }}
+        animate={{ strokeDashoffset: trackLength - (trackLength * value) / 100 }}
+        transition={{ duration: reducedMotion ? 0.1 : 0.85, ease: COCKPIT_EASE }}
       />
-      <circle ref={tipRef} cx={target.x} cy={target.y} r="3.5" fill={activeColor} />
+
+      {/* Spring-Driven Tapered Avionics Needle with Counterbalance */}
+      <polygon
+        ref={polyRef}
+        points={target.polygon}
+        fill="var(--color-text)"
+        filter="url(#needleShadow)"
+      />
+
+      {/* Luminous Tip Pip with Radiant Glow */}
+      <circle
+        ref={tipRef}
+        cx={target.tip.x}
+        cy={target.tip.y}
+        r="3"
+        fill={activeColor}
+        filter="url(#tipGlow)"
+      />
+
+      {/* Layered Jeweled Pivot Hub */}
+      <circle cx="110" cy="96" r="8" fill="var(--color-surface)" stroke="var(--color-divider)" strokeWidth="1.5" />
+      <circle cx="110" cy="96" r="5" fill="var(--color-text)" />
+      <circle cx="110" cy="96" r="2" fill={activeColor} />
     </svg>
   );
 };
@@ -1331,25 +1450,31 @@ export const OverviewView: React.FC = () => {
             </div>
 
             {/* 180° Spring-Driven Speedometer SVG Gauge */}
-            <div className="relative w-48 h-32 my-2 flex items-center justify-center">
-              <ConfidenceSpeedometer
-                value={deliveryConfidenceVal}
-                triggerKey={replayKey}
-                reducedMotion={shouldReduceMotion}
-              />
-              <div className="absolute bottom-0 inset-x-0 flex flex-col items-center">
+            <div className="w-full max-w-[240px] my-1 flex flex-col items-center">
+              <div className="w-full h-28 sm:h-32 flex items-center justify-center">
+                <ConfidenceSpeedometer
+                  value={deliveryConfidenceVal}
+                  triggerKey={replayKey}
+                  reducedMotion={shouldReduceMotion}
+                />
+              </div>
+              <div className="flex flex-col items-center -mt-1">
                 <AnimatedMetric
                   value={deliveryConfidenceVal}
                   suffix="%"
                   triggerKey={replayKey}
                   reducedMotion={shouldReduceMotion}
-                  className="font-display text-3xl font-black text-[var(--color-text)] leading-none tabular-nums"
+                  className="font-display text-2xl sm:text-3xl font-black text-[var(--color-text)] leading-none tabular-nums drop-shadow-xs"
                 />
                 <span className={clsx(
-                  "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap",
-                  deliveryConfidenceVal > 75 ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"
+                  "text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full mt-1.5 whitespace-nowrap border shadow-2xs",
+                  deliveryConfidenceVal > 75 
+                    ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" 
+                    : deliveryConfidenceVal > 50
+                    ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                    : "bg-rose-500/10 text-rose-500 border-rose-500/20"
                 )}>
-                  {deliveryConfidenceVal > 75 ? 'Pacing Nominal' : 'Velocity Watch'}
+                  {deliveryConfidenceVal > 75 ? 'Pacing Nominal' : deliveryConfidenceVal > 50 ? 'Velocity Watch' : 'Critical Pace'}
                 </span>
               </div>
             </div>
