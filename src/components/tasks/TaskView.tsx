@@ -12,7 +12,7 @@ import CollapsibleSummaryStrip from '../shared/CollapsibleSummaryStrip';
 import { MotionPage, StaggerContainer, StaggerItem } from '../shared/MotionPage';
 import { AnimatedMetric } from '../shared/AnimatedMetric';
 import { TaskPriority, TaskStatus } from '../../types';
-import { isBlocked, isOverdue } from '../../utils/projectUtils';
+import { isBlocked, isOverdue, formatNumber, pluralize } from '../../utils/projectUtils';
 import clsx from 'clsx';
 
 export interface TaskViewProps {
@@ -117,7 +117,7 @@ const TaskView: React.FC<TaskViewProps> = ({ initialMode }) => {
       <PageHeader
         icon={ListTodo}
         title="Project Tasks Matrix"
-        subtitle={`${state.tasks.length} Total Tasks • ${state.tasks.filter(t => t.status === 'Completed').length} Done`}
+        subtitle={`${state.tasks.length} Total ${pluralize(state.tasks.length, 'Task')} • ${state.tasks.filter(t => t.status === 'Completed').length} Done`}
         primaryAction={
           canCreate ? (
             <Button variant="primary" size="sm" onClick={handleAddNewTask} className="h-9 font-bold active:scale-95 px-2.5 sm:px-3 shadow-xs">
@@ -139,7 +139,7 @@ const TaskView: React.FC<TaskViewProps> = ({ initialMode }) => {
             { label: 'Blocked / Hold', value: taskTelemetry.blockedOrHold, tone: taskTelemetry.blockedOrHold > 0 ? 'amber' : 'neutral' },
             { label: 'Overdue', value: taskTelemetry.overdue, tone: taskTelemetry.overdue > 0 ? 'rose' : 'emerald' },
             { label: 'Crit / High Open', value: taskTelemetry.highPriorityOpen, tone: taskTelemetry.highPriorityOpen > 0 ? 'purple' : 'neutral' },
-            { label: 'Effort Burned', value: `${taskTelemetry.actDays}/${taskTelemetry.estDays}d`, tone: 'primary' }
+            { label: 'Effort Burned', value: `${formatNumber(taskTelemetry.actDays)}/${formatNumber(taskTelemetry.estDays)}d`, tone: 'primary' }
           ]}
           contentClassName="pt-2.5 pb-1"
         >
@@ -198,7 +198,7 @@ const TaskView: React.FC<TaskViewProps> = ({ initialMode }) => {
               <div className="text-xs font-medium text-[var(--color-text-muted)]">Effort Burned</div>
               <div className="text-xl font-bold text-[var(--color-text)] mt-1 tracking-tight tabular-nums">
                 <AnimatedMetric value={taskTelemetry.actDays} />
-                <span className="text-xs text-[var(--color-text-muted)] ml-1 font-normal">/ {taskTelemetry.estDays}d</span>
+                <span className="text-xs text-[var(--color-text-muted)] ml-1 font-normal">/ {formatNumber(taskTelemetry.estDays)}d</span>
               </div>
               <div className="text-[10px] text-[var(--color-text-faint)] mt-0.5">Actual vs estimated</div>
             </StaggerItem>

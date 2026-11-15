@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, type FC, type MouseEvent } from 'react';
 import { useProject } from '../../store/ProjectContext';
 import { Task, TaskStatus, TaskPriority, Subtask } from '../../types';
-import { fmtDate, daysDiff, isBlocked, todayStr } from '../../utils/projectUtils';
+import { fmtDate, daysDiff, isBlocked, todayStr, getInitials, formatMiddleTruncate, pluralize } from '../../utils/projectUtils';
 import { computeSubtaskRollup, nextTaskQuickStatus } from '../../utils/stateMachines';
 import { toast } from '../../utils/toast';
 import clsx from 'clsx';
@@ -482,26 +482,6 @@ const TaskGrid: FC<TaskGridProps> = ({
     if (hasNext) setPeekTaskId(filteredTasks[currentPeekIndex + 1].id);
   };
 
-  if (!state.tasks.length) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-[var(--color-divider)] rounded-2xl bg-[var(--color-surface)]">
-        <div className="w-14 h-14 bg-[var(--color-surface-2)] rounded-xl flex items-center justify-center mb-3 text-[var(--color-text-muted)]">
-          <Layers size={28} />
-        </div>
-        <h3 className="text-base font-bold text-[var(--color-text)] mb-1">Work Breakdown Matrix is Empty</h3>
-        <p className="text-xs text-[var(--color-text-muted)] max-w-sm mb-5 leading-relaxed">
-          Create engineering tasks across modules or import an Excel database to unlock Gantt scheduling, critical path, and burnup telemetry.
-        </p>
-        <button
-          onClick={onNewTask}
-          className="h-9 px-4 rounded-lg bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] text-xs font-bold shadow-xs hover:opacity-95 transition-opacity cursor-pointer flex items-center gap-1.5"
-        >
-          <Plus size={14} /> Create First Task
-        </button>
-      </div>
-    );
-  }
-
   // User-configured column customizations from Field Architect
   const colMap = useMemo(() => {
     const map: Record<string, { label: string; width?: number; visible?: boolean }> = {};
@@ -534,7 +514,7 @@ const TaskGrid: FC<TaskGridProps> = ({
               <span className="hover:underline">{task.id}</span>
             </div>
             <div className="cell-secondary text-[9px] font-mono text-[var(--color-text-faint)] mt-0.5 truncate">
-              {blocked ? 'Blocked' : (task.subtasks.length > 0 ? `${task.subtasks.length} steps` : 'Base')}
+              {blocked ? 'Blocked' : (task.subtasks.length > 0 ? `${task.subtasks.length} ${pluralize(task.subtasks.length, 'step')}` : 'Base')}
             </div>
           </div>
         );
@@ -559,23 +539,27 @@ const TaskGrid: FC<TaskGridProps> = ({
           ))}
         </select>
       ),
-      cell: (task) => (
-        <div className="min-w-0 max-w-[170px]">
-          <div className="flex items-center gap-1.5 truncate whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-text)] truncate" title={task.module}>
-              {task.module}
-            </span>
-            {task.moduleType && (
-              <span className="text-[9.5px] text-[var(--color-text-muted)] font-mono shrink-0 opacity-60">
-                ({task.moduleType})
+      cell: (task) => {
+        const rawModule = task.module || 'General';
+        const displayModule = formatMiddleTruncate(rawModule, 28);
+        return (
+          <div className="min-w-0 max-w-[170px]" dir="auto">
+            <div className="flex items-center gap-1.5 truncate whitespace-nowrap">
+              <span className="text-xs font-medium text-[var(--color-text)] truncate" title={rawModule}>
+                {displayModule}
               </span>
-            )}
+              {task.moduleType && (
+                <span className="text-[9.5px] text-[var(--color-text-muted)] font-mono shrink-0 opacity-60">
+                  ({task.moduleType})
+                </span>
+              )}
+            </div>
+            <div className="cell-secondary text-[9.5px] text-[var(--color-text-muted)] font-mono truncate mt-0.5 opacity-75">
+              {task.category || 'Feature'}
+            </div>
           </div>
-          <div className="cell-secondary text-[9.5px] text-[var(--color-text-muted)] font-mono truncate mt-0.5 opacity-75">
-            {task.category || 'Feature'}
-          </div>
-        </div>
-      )
+        );
+      }
     },
     {
       id: 'name',
@@ -660,7 +644,10 @@ const TaskGrid: FC<TaskGridProps> = ({
                   <Pencil size={11} />
                 </button>
                 {task.release && (
-                  <span className="shrink-0 px-1.5 py-0.2 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border border-[var(--color-divider)] text-[9px] font-mono font-semibold">
+                  <span 
+                    className="shrink-0 max-w-[110px] truncate px-1.5 py-0.2 rounded bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border border-[var(--color-divider)] text-[9px] font-mono font-semibold"
+                    title={task.release}
+                  >
                     {task.release}
                   </span>
                 )}
@@ -685,7 +672,7 @@ const TaskGrid: FC<TaskGridProps> = ({
               )}
               {task.subtasks.length > 0 && (
                 <span className="text-[var(--color-text-muted)]">
-                  {doneCount} of {task.subtasks.length} phases completed
+                  {doneCount} of {task.subtasks.length} {pluralize(task.subtasks.length, 'phase')} completed
                 </span>
               )}
               {task.desc && !task.screenName && (
@@ -841,7 +828,7 @@ const TaskGrid: FC<TaskGridProps> = ({
               {task.assignee ? (
                 <>
                   <div className="w-5 h-5 rounded-full bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold text-[9px] flex items-center justify-center shrink-0 border border-[var(--color-primary-hex)]/30 shadow-2xs">
-                    {task.assignee.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                    {getInitials(task.assignee)}
                   </div>
                   <span className="text-xs font-medium text-[var(--color-text)] truncate max-w-[110px]">
                     {task.assignee}
@@ -887,7 +874,7 @@ const TaskGrid: FC<TaskGridProps> = ({
                     >
                       <div className="flex items-center gap-2 truncate">
                         <div className="w-4 h-4 rounded-full bg-[var(--color-primary-hex)] text-white font-bold text-[8px] flex items-center justify-center shrink-0">
-                          {member.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                          {getInitials(member)}
                         </div>
                         <span className="truncate">{member}</span>
                       </div>
@@ -934,20 +921,23 @@ const TaskGrid: FC<TaskGridProps> = ({
       width: 'w-28',
       align: 'right',
       filter: <span className="text-[10px] text-[var(--color-text-faint)] pl-1">—</span>,
-      cell: (task) => (
-        <div className="flex items-center justify-end gap-2.5">
-          <span className="text-[11px] font-mono tabular-nums font-bold text-[var(--color-text)]">{task.progress}%</span>
-          <div className="w-16 h-1.5 bg-[var(--color-surface-2)] rounded-full overflow-hidden border border-[var(--color-divider)]/40 shadow-inner">
-            <div 
-              className={clsx(
-                "h-full rounded-full transition-all duration-300",
-                task.progress >= 100 ? "bg-gradient-to-r from-emerald-500 to-teal-400" : task.progress >= 50 ? "bg-[var(--color-primary-hex)]" : "bg-amber-500"
-              )} 
-              style={{ width: `${task.progress}%` }} 
-            />
+      cell: (task) => {
+        const clampedProgress = Math.min(100, Math.max(0, Math.round(Number(task.progress) || 0)));
+        return (
+          <div className="flex items-center justify-end gap-2.5">
+            <span className="text-[11px] font-mono tabular-nums font-bold text-[var(--color-text)]">{clampedProgress}%</span>
+            <div className="w-16 h-1.5 bg-[var(--color-surface-2)] rounded-full overflow-hidden border border-[var(--color-divider)]/40 shadow-inner">
+              <div 
+                className={clsx(
+                  "h-full rounded-full transition-all duration-300",
+                  clampedProgress >= 100 ? "bg-gradient-to-r from-emerald-500 to-teal-400" : clampedProgress >= 50 ? "bg-[var(--color-primary-hex)]" : "bg-amber-500"
+                )} 
+                style={{ width: `${clampedProgress}%` }} 
+              />
+            </div>
           </div>
-        </div>
-      )
+        );
+      }
     }
   ];
 
@@ -1011,6 +1001,26 @@ const TaskGrid: FC<TaskGridProps> = ({
   }, [state.tasks, state.cols, state.customFields, colMap, selectedModule, modules, selectedStatus, selectedPriority, selectedAssignee, assignees, onEditTask, statusMenuTaskId, assigneeMenuTaskId, editingTitleTaskId, editingTitleValue]);
 
   const isAllSelected = filteredTasks.length > 0 && selectedTaskIds.size === filteredTasks.length;
+
+  if (!state.tasks.length) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-[var(--color-divider)] rounded-2xl bg-[var(--color-surface)]">
+        <div className="w-14 h-14 bg-[var(--color-surface-2)] rounded-xl flex items-center justify-center mb-3 text-[var(--color-text-muted)]">
+          <Layers size={28} />
+        </div>
+        <h3 className="text-base font-bold text-[var(--color-text)] mb-1">Work Breakdown Matrix is Empty</h3>
+        <p className="text-xs text-[var(--color-text-muted)] max-w-sm mb-5 leading-relaxed">
+          Create engineering tasks across modules or import an Excel database to unlock Gantt scheduling, critical path, and burnup telemetry.
+        </p>
+        <button
+          onClick={onNewTask}
+          className="h-9 px-4 rounded-lg bg-[var(--color-primary-hex)] text-[var(--color-primary-text)] text-xs font-bold shadow-xs hover:opacity-95 transition-opacity cursor-pointer flex items-center gap-1.5"
+        >
+          <Plus size={14} /> Create First Task
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3.5">
@@ -1643,16 +1653,25 @@ const TaskGrid: FC<TaskGridProps> = ({
                 {/* Card Meta & Progress Bar */}
                 <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[var(--color-divider)] text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-bold text-[var(--color-text-muted)] text-[11px] truncate max-w-[100px]">{task.module}</span>
+                    <span className="font-bold text-[var(--color-text-muted)] text-[11px] truncate max-w-[100px]" title={task.module || 'General'}>
+                      {formatMiddleTruncate(task.module || 'General', 18)}
+                    </span>
                     <span className={clsx("font-mono text-[11px]", overdue ? "text-rose-500 font-bold" : "text-[var(--color-text-muted)]")}>
                       {fmtDate(task.dueDate)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-[var(--color-text)] text-[11px]">{task.progress}%</span>
-                    <div className="w-14 h-1.5 bg-[var(--color-surface-offset)] rounded-full overflow-hidden">
-                      <div className="h-full bg-[var(--color-primary-hex)] rounded-full transition-all" style={{ width: `${task.progress}%` }} />
-                    </div>
+                    {(() => {
+                      const clampedMobileProgress = Math.min(100, Math.max(0, Math.round(Number(task.progress) || 0)));
+                      return (
+                        <>
+                          <span className="font-mono font-bold text-[var(--color-text)] text-[11px]">{clampedMobileProgress}%</span>
+                          <div className="w-14 h-1.5 bg-[var(--color-surface-offset)] rounded-full overflow-hidden">
+                            <div className="h-full bg-[var(--color-primary-hex)] rounded-full transition-all" style={{ width: `${clampedMobileProgress}%` }} />
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
 
@@ -1662,7 +1681,7 @@ const TaskGrid: FC<TaskGridProps> = ({
                     {task.assignee ? (
                       <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)] font-medium">
                         <div className="w-4 h-4 rounded-full bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold text-[8px] flex items-center justify-center border border-[var(--color-primary-hex)]/30">
-                          {task.assignee.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                          {getInitials(task.assignee)}
                         </div>
                         <span className="truncate max-w-[90px]">{task.assignee}</span>
                       </div>

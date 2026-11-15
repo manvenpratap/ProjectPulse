@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, type FC } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import clsx from 'clsx';
+import { formatItemCount } from '../../utils/projectUtils';
 
 export interface UsePaginationReturn<T> {
   currentPage: number;
@@ -131,7 +132,7 @@ export const TablePagination: FC<TablePaginationProps> = ({
       {/* Left: Summary & Page Size selector */}
       <div className="flex items-center gap-3 flex-wrap">
         <span className="font-medium text-[var(--color-text)]">
-          Showing <span className="font-bold text-[var(--color-text)] font-mono">{startRecord}</span>–<span className="font-bold text-[var(--color-text)] font-mono">{endRecord}</span> of <span className="font-bold text-[var(--color-text)] font-mono">{totalItems}</span> {itemLabel}
+          Showing <span className="font-bold text-[var(--color-text)] font-mono">{startRecord}</span>–<span className="font-bold text-[var(--color-text)] font-mono">{endRecord}</span> of <span className="font-bold text-[var(--color-text)] font-mono">{totalItems}</span> {formatItemCount(totalItems, itemLabel).split(' ').slice(1).join(' ')}
         </span>
 
         <div className="flex items-center gap-1.5 pl-2 sm:border-l border-[var(--color-divider)]">

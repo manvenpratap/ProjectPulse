@@ -31,7 +31,7 @@ import { Defect, DefectStatus } from '../../types';
 import DefectModal from './DefectModal';
 import SlideOverDrawer from '../shared/SlideOverDrawer';
 import { toast } from '../../utils/toast';
-import { fmtDate, todayStr } from '../../utils/projectUtils';
+import { fmtDate, todayStr, getInitials } from '../../utils/projectUtils';
 import { nextDefectQuickStatus } from '../../utils/stateMachines';
 import { motion, AnimatePresence } from 'motion/react';
 import TablePagination, { usePagination } from '../shared/TablePagination';
@@ -685,7 +685,7 @@ const DefectView: React.FC = () => {
               {defect.assignee ? (
                 <>
                   <div className="w-5 h-5 rounded-full bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold text-[9px] flex items-center justify-center shrink-0 border border-[var(--color-primary-hex)]/30 shadow-2xs">
-                    {defect.assignee.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                    {getInitials(defect.assignee)}
                   </div>
                   <span className="text-xs font-medium text-[var(--color-text)] truncate max-w-[100px]">
                     {defect.assignee}
@@ -731,7 +731,7 @@ const DefectView: React.FC = () => {
                     >
                       <div className="flex items-center gap-2 truncate">
                         <div className="w-4 h-4 rounded-full bg-[var(--color-primary-hex)] text-white font-bold text-[8px] flex items-center justify-center shrink-0">
-                          {member.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                          {getInitials(member)}
                         </div>
                         <span className="truncate">{member}</span>
                       </div>
@@ -1162,7 +1162,7 @@ const DefectView: React.FC = () => {
                     {defect.assignee ? (
                       <>
                         <div className="w-4 h-4 rounded-full bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold text-[8px] flex items-center justify-center border border-[var(--color-primary-hex)]/30 shrink-0">
-                          {defect.assignee.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                          {getInitials(defect.assignee)}
                         </div>
                         <span className="truncate max-w-[100px]">{defect.assignee}</span>
                       </>
@@ -1506,7 +1506,7 @@ const DefectView: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 rounded-full bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold text-[9px] flex items-center justify-center shrink-0 border border-[var(--color-primary-hex)]/30">
-                    {peekDefect.assignee ? peekDefect.assignee.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() : '?'}
+                    {getInitials(peekDefect.assignee)}
                   </div>
                   <span className="font-semibold text-xs truncate">
                     {peekDefect.assignee || 'Unassigned'}

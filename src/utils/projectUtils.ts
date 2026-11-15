@@ -238,3 +238,71 @@ export const isDefectResolved = (status?: string | null): boolean => {
 export const isDecisionPending = (status?: string | null): boolean => {
   return isDecisionStatusPending(status);
 };
+
+/**
+ * Safely extract initials handling multi-byte Unicode/emojis, suffixes (III, Jr),
+ * single-word names (Jo -> JO), and multiple spaces without surrogate corruption.
+ */
+export const getInitials = (name?: string | null): string => {
+  if (!name) return '—';
+  const clean = name.trim();
+  if (!clean) return '—';
+
+  // Split on whitespace sequence and filter empty words
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '—';
+
+  // Handle single word name (e.g. "Jo" -> "JO", "J" -> "J")
+  if (words.length === 1) {
+    const chars = Array.from(words[0]);
+    if (chars.length <= 1) return (chars[0] || '').toUpperCase();
+    return (chars[0] + chars[1]).toUpperCase();
+  }
+
+  // Handle multi-word name: take first word, and last non-suffix word
+  const suffixes = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii', 'iv', 'v', 'esq', 'phd']);
+  let lastWordIdx = words.length - 1;
+  while (lastWordIdx > 0 && suffixes.has(words[lastWordIdx].toLowerCase())) {
+    lastWordIdx--;
+  }
+
+  const firstChar = Array.from(words[0])[0] || '';
+  const lastChar = Array.from(words[lastWordIdx])[0] || '';
+
+  return (firstChar + lastChar).toUpperCase();
+};
+
+/** Middle truncate long technical strings, hashes, or URLs so both ends remain visible. */
+export const formatMiddleTruncate = (str?: string | null, maxLength: number = 32): string => {
+  if (!str) return '';
+  if (str.length <= maxLength) return str;
+  const keep = Math.max(3, Math.floor((maxLength - 3) / 2));
+  return str.slice(0, keep) + '...' + str.slice(-keep);
+};
+
+/** Format numeric values cleanly with thousand separators and bounded decimal places. */
+export const formatNumber = (val: number | null | undefined, maxDecimals: number = 1): string => {
+  if (val === null || val === undefined || isNaN(val)) return '0';
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: maxDecimals }).format(val);
+};
+
+/** Pluralize a word based on count. */
+export const pluralize = (count: number, singular: string, plural?: string): string => {
+  return count === 1 ? singular : (plural || `${singular}s`);
+};
+
+/** Pluralize or singularize an item label string (e.g. 1 task vs 2 tasks, 1 delivery vs 2 deliveries). */
+export const formatItemCount = (count: number, label: string = 'records'): string => {
+  const trimmed = label.trim();
+  if (count !== 1) {
+    return `${count} ${trimmed.endsWith('s') ? trimmed : `${trimmed}s`}`;
+  }
+  if (trimmed.toLowerCase().endsWith('ies')) {
+    return `${count} ${trimmed.slice(0, -3)}y`;
+  }
+  if (trimmed.toLowerCase().endsWith('s')) {
+    return `${count} ${trimmed.slice(0, -1)}`;
+  }
+  return `${count} ${trimmed}`;
+};
+

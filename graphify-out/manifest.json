@@ -812,8 +812,8 @@
     "hash": "d2372a0ae9aa60abb8d03e7f06bf9194"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/App.tsx": {
-    "mtime": 1794707597.2841272,
-    "hash": "ad58c4482ebd4d948b74c1be30d21793"
+    "mtime": 1794718060.9404378,
+    "hash": "c64c7d7e01426e4dded65dae34c7e7f0"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/main.tsx": {
     "mtime": 1794069784.6498976,
@@ -822,6 +822,10 @@
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/types/index.ts": {
     "mtime": 1794368652.6382096,
     "hash": "6460070d9a313a72af4c7f30bfe89fd6"
+  },
+  "/Volumes/Study/Projects/ProjectPulse 2.0/src/test/worstCaseFixture.ts": {
+    "mtime": 1794718005.3717873,
+    "hash": "4ea6532af3e0ea3724265df7a3e1965b"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/config/navigation.ts": {
     "mtime": 1794414290.952575,
@@ -836,8 +840,8 @@
     "hash": "f4240f1176b5ed22c5035fdc3ed629ee"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/utils/projectUtils.ts": {
-    "mtime": 1794501792.1190782,
-    "hash": "23c8841472b057cf9a93739cb3d6ae29"
+    "mtime": 1794724690.1849797,
+    "hash": "d315fd73adfc3ccf7085acc0513e4f73"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/utils/toast.ts": {
     "mtime": 1794508735.1747594,
@@ -848,7 +852,7 @@
     "hash": "1e30af2af9ef0d86adfdc504b2feb04a"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/settings/BaselineManager.tsx": {
-    "mtime": 1794716367.627066,
+    "mtime": 1794717700.6471977,
     "hash": "d58a3ea3f337f5d17c9c0d913d9c6e1e"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/settings/SettingsView.tsx": {
@@ -860,16 +864,16 @@
     "hash": "2586cb19c1d92aa1402dbcf1e8ad14c9"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/tasks/TaskGrid.tsx": {
-    "mtime": 1794716265.46556,
-    "hash": "0607d133eae8d0ba504ad4235a348afc"
+    "mtime": 1794724589.1902652,
+    "hash": "12105f3941a0fddbe90c77327ef23c3a"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/tasks/TaskModal.tsx": {
     "mtime": 1794501791.8846433,
     "hash": "63535049c5a5f6d0d56c751defa03634"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/tasks/TaskView.tsx": {
-    "mtime": 1794714633.0180912,
-    "hash": "58592eee19a9cdf7e80dad4e1f0da49f"
+    "mtime": 1794723890.306198,
+    "hash": "a7bb17364c7906cc0d5e25cce0512c04"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/auth/AccessManagerModal.tsx": {
     "mtime": 1794628478.9204547,
@@ -924,8 +928,12 @@
     "hash": "2c36cca6c61bc2b7460b7a5efb6462b9"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/TablePagination.tsx": {
-    "mtime": 1794673840.9352427,
-    "hash": "489c534d681159eba138e86d0fc2f8b5"
+    "mtime": 1794724727.9477842,
+    "hash": "1e6f1d7b578971215805fadd5d6b5a6c"
+  },
+  "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/BreakUiToggle.tsx": {
+    "mtime": 1794718020.5861576,
+    "hash": "66218ee23949a2fe649be435cdc41a0f"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/AnimatedMetric.tsx": {
     "mtime": 1794624367.6523905,
@@ -952,8 +960,8 @@
     "hash": "dec7a417ea2163466393db7c7b0b97b7"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/DataTable.tsx": {
-    "mtime": 1794716398.7857714,
-    "hash": "ce8449a3406a64628671d5f5fd4271b1"
+    "mtime": 1794724708.5928223,
+    "hash": "d5f4b14c158b8e383a1710b8246a9509"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/shared/MobileLaunchQrModal.tsx": {
     "mtime": 1794500496.33566,
@@ -980,8 +988,8 @@
     "hash": "18994050e093ed339802aa8b0bbc1fba"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/defects/DefectView.tsx": {
-    "mtime": 1794716284.9199371,
-    "hash": "53ed5caac90f25e078df58ecef1e4642"
+    "mtime": 1794724100.8272033,
+    "hash": "5483184c8514d7bcc13e515feed639ee"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/defects/DefectModal.tsx": {
     "mtime": 1794077295.404792,
@@ -1012,7 +1020,7 @@
     "hash": "0afad8aa91e634f0b0ee3c16368e8f48"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/dashboard/DashboardView.tsx": {
-    "mtime": 1794716323.5727901,
+    "mtime": 1794717699.9553912,
     "hash": "9b7cbf58b1ec1a778cca1950889c1364"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/dashboard/PredictiveIntelligence.tsx": {
@@ -1036,7 +1044,7 @@
     "hash": "bfeaf7849358b3f66ffbf2502598f713"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/team/TeamView.tsx": {
-    "mtime": 1794716376.575444,
+    "mtime": 1794717701.0662453,
     "hash": "e277b94e92353f7e0456d87930ab5447"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/architect/FeatureTimelineChart.tsx": {
@@ -1048,11 +1056,11 @@
     "hash": "02c372884cb39fc6a830bbb1e720df4a"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/architect/FunctionalMatrix.tsx": {
-    "mtime": 1794716294.2256086,
+    "mtime": 1794717699.532616,
     "hash": "c66998945e55eca6db1b575807536379"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/architect/ReleaseRoadmap.tsx": {
-    "mtime": 1794716304.2782602,
+    "mtime": 1794717699.6787941,
     "hash": "37f5c9744d1face9d271df12bf8aea36"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/architect/ScaffolderView.tsx": {
@@ -1064,7 +1072,7 @@
     "hash": "5e2cf5ba6016b68c48ee52f577ff7d5b"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/architect/StepTemplates.tsx": {
-    "mtime": 1794716313.868836,
+    "mtime": 1794717699.8386433,
     "hash": "5357c6570cf74bbf8611171524e74748"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/architect/FieldArchitect.tsx": {
@@ -1072,15 +1080,15 @@
     "hash": "3f10f2c4619179ea1b06e30b8fc2185f"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/risks/RAIDView.tsx": {
-    "mtime": 1794716358.3500323,
+    "mtime": 1794717700.5344892,
     "hash": "886844e9abffd9688706b1a1623ff869"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/retro/SprintRetroView.tsx": {
-    "mtime": 1794716342.1214309,
+    "mtime": 1794717700.4293792,
     "hash": "d4c32eee18ebb2b5b118bc63b9cb75d1"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/log/LogView.tsx": {
-    "mtime": 1794716331.9572375,
+    "mtime": 1794717700.335222,
     "hash": "bdf12e79ffe974f69647f603fd5b7728"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/timeline/TimelineView.tsx": {
@@ -1100,7 +1108,7 @@
     "hash": "a6a42d67e4e399b2aa29980f26eeb7a7"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/deliveries/DeliveriesView.tsx": {
-    "mtime": 1794716274.5535657,
+    "mtime": 1794717700.234339,
     "hash": "4ad2d357dfd2e0a82693a5a86a717115"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/hooks/useClickOutside.ts": {

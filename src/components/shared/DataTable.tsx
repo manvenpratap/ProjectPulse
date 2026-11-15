@@ -3,6 +3,7 @@ import type { ReactNode, ReactElement, ChangeEvent, MouseEvent as ReactMouseEven
 import { ChevronRight, LayoutList, Table2, SlidersHorizontal, RotateCcw, Inbox, Filter, Rows2, Rows3 } from 'lucide-react';
 import clsx from 'clsx';
 import TablePagination, { UsePaginationReturn } from './TablePagination';
+import { formatItemCount } from '../../utils/projectUtils';
 
 export type DensityMode = 'comfortable' | 'compact';
 
@@ -420,7 +421,7 @@ export function DataTable<T>({
             )}
             <span className="font-mono text-[11px] text-[var(--color-text-faint)] whitespace-nowrap">
               {tableLabel ? <span className="font-semibold text-[var(--color-text-muted)] mr-1.5">{tableLabel} •</span> : null}
-              {itemsToRender.length} {itemLabel || 'records'}
+              {formatItemCount(itemsToRender.length, itemLabel || 'records')}
             </span>
 
             {toolbarLeft && (
