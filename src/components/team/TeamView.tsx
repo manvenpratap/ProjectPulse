@@ -49,7 +49,7 @@ import PageHeader from '../shared/PageHeader';
 import SectionHelpButton from '../shared/SectionHelpButton';
 import CollapsibleSummaryStrip from '../shared/CollapsibleSummaryStrip';
 import { motion, AnimatePresence } from 'motion/react';
-import { getWeekNumber, normalizeSkills } from '../../utils/projectUtils';
+import { getWeekNumber, normalizeSkills, pluralize } from '../../utils/projectUtils';
 import TablePagination, { usePagination } from '../shared/TablePagination';
 import DataTable, { ColumnDef, DensityMode } from '../shared/DataTable';
 import { MotionPage, StaggerContainer, StaggerItem, AnimatedProgressBar } from '../shared/MotionPage';
@@ -1145,7 +1145,7 @@ const TeamView: React.FC = () => {
       <PageHeader
         icon={Users}
         title="Team Hub"
-        subtitle={`${members.length} Active Engineers`}
+        subtitle={`${members.length} Total ${pluralize(members.length, 'Member')} • ${presetCounts.active} Active • ${distinctRoles.length} Disciplines`}
         primaryAction={
           <div className="flex items-center gap-2">
             <Button 

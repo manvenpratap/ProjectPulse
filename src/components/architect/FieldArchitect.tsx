@@ -1035,15 +1035,6 @@ export const FieldArchitect: React.FC = () => {
                   </span>
                   <SectionHelpButton view="fields" section="Field Types" label="Custom Fields guide" size={13} />
                 </div>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={openAddModal}
-                  className="h-8 px-2.5 rounded-lg text-xs font-bold active:scale-95 shrink-0"
-                >
-                  <Plus size={13} className="mr-1" />
-                  <span>Add</span>
-                </Button>
               </div>
 
               {/* Custom Field Cards List */}

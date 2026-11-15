@@ -101,7 +101,7 @@ const ReportView: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg)] overflow-hidden print:bg-white">
+    <MotionPage className="flex flex-col h-full bg-[var(--color-bg)] overflow-hidden print:bg-white">
       <PageHeader
         icon={FileText}
         title="Executive Reporting & Board Packs"
@@ -116,7 +116,7 @@ const ReportView: React.FC = () => {
       />
 
       {/* Main Content */}
-      <MotionPage className="flex-1 overflow-y-auto custom-scroll print:overflow-visible">
+      <div className="flex-1 overflow-y-auto custom-scroll print:overflow-visible">
         <div className="spell-scroll-hairline print:hidden" aria-hidden="true" />
         <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6 print:p-0">
           
@@ -411,8 +411,8 @@ const ReportView: React.FC = () => {
           </div>
           )}
         </div>
-      </MotionPage>
-    </div>
+      </div>
+    </MotionPage>
   );
 };
 
