@@ -2,6 +2,20 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "typescript.tsserver.experimental.enableProjectDiagnostics": true,
+  "gradle.nestedProjects": false,
+  "gradle.autoDetect": "off",
+  "java.jdt.ls.java.home": "/Users/manvenpratapsingh/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-21",
+      "path": "/Users/manvenpratapsingh/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home",
+      "default": true
+    },
+    {
+      "name": "JavaSE-17",
+      "path": "/Users/manvenpratapsingh/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+    }
+  ],
   "java.import.gradle.enabled": false,
   "java.import.gradle.version": "8.14.3",
   "java.configuration.updateBuildConfiguration": "disabled",
