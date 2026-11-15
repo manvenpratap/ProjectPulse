@@ -13,6 +13,7 @@ export interface ColumnDef<T> {
   id: string;
   header: ReactNode;
   headerTitle?: string;
+  label?: string;
   width?: string;
   align?: 'left' | 'center' | 'right';
   sortable?: boolean;
@@ -27,6 +28,28 @@ export interface ColumnDef<T> {
   priority?: ColumnPriority;
   minBreakpoint?: Breakpoint;
 }
+
+const extractNodeText = (node: ReactNode): string => {
+  if (node === null || node === undefined || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractNodeText).filter(Boolean).join(' ').trim();
+  if (typeof node === 'object' && 'props' in node && (node as ReactElement<{ children?: ReactNode }>).props?.children) {
+    return extractNodeText((node as ReactElement<{ children?: ReactNode }>).props.children);
+  }
+  return '';
+};
+
+export const getColumnLabel = <T,>(col: ColumnDef<T>): string => {
+  if (col.label && col.label.trim()) return col.label.trim();
+  if (typeof col.header === 'string' && col.header.trim()) return col.header.trim();
+  const extracted = extractNodeText(col.header);
+  if (extracted && extracted.trim()) return extracted.trim();
+  return col.id
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/[_-]/g, ' ')
+    .trim()
+    .toUpperCase();
+};
 
 export interface DataTableProps<T> {
   data: T[];
@@ -499,7 +522,7 @@ export function DataTable<T>({
 
                 {/* Popover Dropdown */}
                 {isColMenuOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 z-40 w-60 p-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-xl space-y-1.5 text-xs animate-in fade-in zoom-in-95 duration-100">
+                  <div className="absolute right-0 top-full mt-1.5 z-40 w-72 min-w-[270px] p-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-xl space-y-1.5 text-xs animate-in fade-in zoom-in-95 duration-100">
                     <div className="px-2 py-1 flex items-center justify-between border-b border-[var(--color-divider)] text-[11px] font-bold text-[var(--color-text-muted)]">
                       <span>Column Visibility</span>
                       <div className="flex items-center gap-2">
@@ -524,28 +547,37 @@ export function DataTable<T>({
                       </div>
                     </div>
 
-                    <div className="max-h-56 overflow-y-auto custom-scroll space-y-0.5 p-0.5">
+                    <div className="max-h-60 overflow-y-auto custom-scroll space-y-0.5 p-0.5">
                       {columns.map(col => {
                         const isVisible = !effectiveHiddenColumnIds.has(col.id);
                         const isLocked = col.hideable === false;
-                        const label = col.headerTitle || (typeof col.header === 'string' ? col.header : col.id);
+                        const label = getColumnLabel(col);
+                        const tooltip = col.headerTitle || label;
 
                         return (
                           <label
                             key={col.id}
+                            title={tooltip}
                             className={clsx(
-                              "flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors select-none",
+                              "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors select-none group",
                               isLocked ? "opacity-60 cursor-not-allowed" : "hover:bg-[var(--color-surface-2)] cursor-pointer"
                             )}
                           >
-                            <span className="truncate pr-2 font-medium text-[var(--color-text)]">{label}</span>
-                            <input
-                              type="checkbox"
-                              checked={isVisible}
-                              disabled={isLocked}
-                              onChange={() => toggleColumnVisibility(col.id)}
-                              className="rounded border-[var(--color-divider)] text-[var(--color-primary-hex)] cursor-pointer"
-                            />
+                            <span className="truncate pr-2 font-medium text-[var(--color-text)] group-hover:text-[var(--color-primary-hex)] transition-colors">
+                              {label}
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {isLocked && (
+                                <span className="text-[9px] uppercase tracking-wider text-[var(--color-text-faint)] font-mono">locked</span>
+                              )}
+                              <input
+                                type="checkbox"
+                                checked={isVisible}
+                                disabled={isLocked}
+                                onChange={() => toggleColumnVisibility(col.id)}
+                                className="rounded border-[var(--color-divider)] text-[var(--color-primary-hex)] cursor-pointer focus:ring-0"
+                              />
+                            </div>
                           </label>
                         );
                       })}
