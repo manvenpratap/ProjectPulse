@@ -30,7 +30,8 @@ import {
   Trophy,
   Pause,
   Play,
-  RotateCcw
+  RotateCcw,
+  Bug
 } from 'lucide-react';
 import clsx from 'clsx';
 import { updateCardSpotlight } from '../../utils/designSpells';
@@ -277,7 +278,8 @@ type DetailCardType =
   | 'team' 
   | 'governance' 
   | 'deliverables' 
-  | 'gravity';
+  | 'gravity'
+  | 'defects';
 
 export const OverviewView: React.FC = () => {
   const { state, setView } = useProject();
@@ -332,8 +334,28 @@ export const OverviewView: React.FC = () => {
   // Pending Decisions
   const pendingDecisions = decisions.filter(d => isDecisionPending(d.status));
 
-  // Active Critical Defects
+  // Active Critical Defects & Defect Breakdown
   const criticalDefects = defects.filter(d => d.severity?.startsWith('S1') && !isDefectResolved(d.status));
+  const majorDefects = defects.filter(d => d.severity?.startsWith('S2') && !isDefectResolved(d.status));
+  const activeDefects = defects.filter(d => !isDefectResolved(d.status));
+  const resolvedDefects = defects.filter(d => isDefectResolved(d.status));
+  const defectResolutionRate = defects.length > 0 ? Math.round((resolvedDefects.length / defects.length) * 100) : 100;
+
+  // Engineer Bandwidth & Capacity Allocation Roster
+  const teamAllocationSummary = useMemo(() => {
+    return members.map(m => {
+      const assigned = tasks.filter(t => t.assignee === m.name);
+      const days = assigned.reduce((acc, t) => acc + (parseFloat(String(t.estEffort || t.estDays || 3)) || 3), 0);
+      return {
+        id: m.id,
+        name: m.name,
+        role: m.role || 'Senior Engineer',
+        taskCount: assigned.length,
+        days: Math.round(days * 10) / 10,
+        isHigh: days > 15
+      };
+    }).sort((a, b) => b.days - a.days);
+  }, [members, tasks]);
 
   // Overdue tasks
   const todayStr = new Date().toISOString().split('T')[0];
@@ -1079,6 +1101,80 @@ export const OverviewView: React.FC = () => {
           </div>
         );
         break;
+
+      case 'defects':
+        title = 'Defect Resolution & Quality Engineering';
+        category = 'QUALITY & DEFECT TELEMETRY';
+        Icon = Bug;
+        targetView = 'defects';
+        targetViewLabel = 'Open Defect Workstation';
+        contentNode = (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-4 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-text-muted)] block">Total Defects</span>
+                <span className="text-2xl font-black font-display font-mono text-[var(--color-text)]">{defects.length}</span>
+                <span className="text-[11px] text-[var(--color-text-muted)] block mt-0.5">Reported</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-text-muted)] block">Critical S1</span>
+                <span className={clsx("text-2xl font-black font-display font-mono", criticalDefects.length > 0 ? "text-rose-500" : "text-emerald-500")}>
+                  {criticalDefects.length}
+                </span>
+                <span className="text-[11px] text-[var(--color-text-muted)] block mt-0.5">Blockers</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-text-muted)] block">Major S2</span>
+                <span className="text-2xl font-black font-display font-mono text-amber-500">
+                  {majorDefects.length}
+                </span>
+                <span className="text-[11px] text-[var(--color-text-muted)] block mt-0.5">High Priority</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-text-muted)] block">Fix Rate</span>
+                <span className="text-2xl font-black font-display font-mono text-emerald-500">
+                  {defectResolutionRate}%
+                </span>
+                <span className="text-[11px] text-[var(--color-text-muted)] block mt-0.5">Resolved</span>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="font-bold text-xs uppercase tracking-wider text-[var(--color-text-muted)]">Active Defect Inventory</h4>
+              {activeDefects.length === 0 ? (
+                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-xs flex items-center gap-2">
+                  <CheckCircle2 size={16} />
+                  <span>Zero active defects in the pipeline. System stability is nominal.</span>
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--color-divider)] border border-[var(--color-divider)] rounded-2xl bg-[var(--color-surface)] overflow-hidden">
+                  {activeDefects.slice(0, 6).map(d => (
+                    <div key={d.id} className="p-3.5 flex items-center justify-between text-xs gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[var(--color-text)] truncate">{d.title}</span>
+                          <span className={clsx(
+                            "px-2 py-0.5 rounded-full text-[10px] font-bold font-mono",
+                            d.severity?.startsWith('S1') ? "bg-rose-500/15 text-rose-600" :
+                            d.severity?.startsWith('S2') ? "bg-amber-500/15 text-amber-600" :
+                            "bg-blue-500/15 text-blue-600"
+                          )}>
+                            {d.severity || 'S3'}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[var(--color-text-muted)] font-mono mt-0.5">
+                          {d.module || 'Core'} • Assignee: {d.assignee || 'Unassigned'} • Status: {d.status}
+                        </p>
+                      </div>
+                      <span className="text-[10px] font-mono font-bold text-[var(--color-text-muted)] shrink-0">{d.id}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+        break;
     }
 
     return (
@@ -1265,24 +1361,25 @@ export const OverviewView: React.FC = () => {
         </motion.div>
 
         {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 1: EXECUTIVE PULSE DIALS & INSTRUMENTS (Hero Visual Row)       */}
+        {/* MASTER EXECUTIVE BENTO GRID (13 Responsive Interlocking Widgets)      */}
         {/* ═════════════════════════════════════════════════════════════════════ */}
-        <div key={`row1-${replayKey}`} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div key={`bento-${replayKey}`} className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5 grid-flow-dense items-stretch w-full">
           
-          {/* Widget 1: Composite Health Index Dial & Sparkline Trajectory (Span 4) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 1: COMPOSITE HEALTH INDEX & TRAJECTORY (Span 4)            */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.02, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('health')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect algorithmic health diagnostics and contributors"
             role="button"
             tabIndex={0}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('health'); }}
           >
-            {/* Subtle instrument radial ambient tint */}
             <div
               className="pointer-events-none absolute -top-12 inset-x-0 h-32 opacity-20"
               style={{
@@ -1426,14 +1523,16 @@ export const OverviewView: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Widget 2: Delivery Confidence Speedometer Dial (Span 4) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 2: DELIVERY CONFIDENCE SPEEDOMETER (Span 4)                */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.06, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('effort')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect delivery velocity and forecast runway"
             role="button"
             tabIndex={0}
@@ -1501,14 +1600,16 @@ export const OverviewView: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Widget 3: Threat Radar & Anomaly Multi-Meter (Span 4) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 3: THREAT RADAR & ANOMALY MULTI-METER (Span 4)              */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.1, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('ews')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-3 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-3 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect early warning signals and anomaly radar"
             role="button"
             tabIndex={0}
@@ -1519,10 +1620,10 @@ export const OverviewView: React.FC = () => {
               <ArrowUpRight size={11} />
             </div>
 
-            <div className="flex items-center justify-between gap-2 pr-12">
+            <div className="flex items-center justify-between gap-2 w-full">
               <div className="flex items-center gap-2 min-w-0">
                 {/* Miniature Concentric Radar Scanner SVG */}
-                <svg viewBox="0 0 48 48" className="w-9 h-9 shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 48 48" className="w-8 h-8 shrink-0" aria-hidden="true">
                   <defs>
                     <linearGradient id="radarSweepGrad" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%" stopColor={activeHighRaids.length > 0 ? '#f43f5e' : '#10b981'} stopOpacity="0.45" />
@@ -1549,19 +1650,19 @@ export const OverviewView: React.FC = () => {
                   <circle cx="24" cy="24" r="2" fill="var(--color-text)" />
                 </svg>
                 <div className="min-w-0 flex items-center gap-1">
-                  <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">Threat Radar</h4>
+                  <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] whitespace-nowrap">Threat Radar</h4>
                   <SectionHelpButton view="overview" section="Early Warning System" label="Threat Radar guide" />
                 </div>
               </div>
               <span className={clsx(
-                "text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap",
+                "text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap group-hover:opacity-0 transition-opacity",
                 activeHighRaids.length > 0 || overdueTasks.length > 0 ? "bg-rose-500/15 text-rose-500" : "bg-emerald-500/15 text-emerald-500"
               )}>
                 {activeHighRaids.length > 0 || overdueTasks.length > 0 ? 'Alert Active' : 'Nominal'}
               </span>
             </div>
 
-            {/* Visual Anomaly Proportional Multi-Meters (GPU scaleX + exact width) */}
+            {/* Visual Anomaly Proportional Multi-Meters */}
             <div className="space-y-2.5 my-1 flex-1 flex flex-col justify-center">
               {[
                 {
@@ -1625,20 +1726,17 @@ export const OverviewView: React.FC = () => {
               <span className="font-bold text-[var(--color-text)] font-mono tabular-nums">{ewsAlerts.length} Signals</span>
             </div>
           </motion.div>
-        </div>
 
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 2: VELOCITY & ARCHITECTURE (2 Deep Visual Instruments)        */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        <div key={`row2-${replayKey}`} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          
-          {/* Widget 4: 6-Week Delivery Velocity Histogram & Cumulative Curve (Span 7) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 4: DELIVERY VELOCITY & THROUGHPUT CORRIDOR (Span 7)        */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.12, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('effort')}
-            className="lg:col-span-7 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-7 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect delivery velocity and burn rates"
             role="button"
             tabIndex={0}
@@ -1706,7 +1804,7 @@ export const OverviewView: React.FC = () => {
                 <line x1="40" y1="98" x2="520" y2="98" stroke="var(--color-divider)" strokeDasharray="3 3" />
                 <line x1="40" y1="135" x2="520" y2="135" stroke="var(--color-divider)" />
 
-                {/* High-contrast Y-Axis Labels */}
+                {/* Y-Axis Labels */}
                 {[
                   { y: 26, val: velocityMode === 'curve' ? weeklyVelocityData.cumMax : Math.round(weeklyVelocityData.maxVal) },
                   { y: 64, val: velocityMode === 'curve' ? Math.round(weeklyVelocityData.cumMax * 0.66) : Math.round(weeklyVelocityData.maxVal * 0.66) },
@@ -1720,7 +1818,6 @@ export const OverviewView: React.FC = () => {
 
                 {velocityMode === 'bars' ? (
                   <>
-                    {/* 6 Staggered Animated Velocity Bars */}
                     {weeklyVelocityData.weeks.map((wName, idx) => {
                       const val = weeklyVelocityData.vals[idx];
                       const barW = 38;
@@ -1808,7 +1905,6 @@ export const OverviewView: React.FC = () => {
                       );
                     })}
 
-                    {/* Non-Overlapping Benchmark Dashed Reference Line + Header Pill */}
                     {(() => {
                       const benchY = 135 - (weeklyVelocityData.avg / (weeklyVelocityData.maxVal || 10)) * 110;
                       return (
@@ -1892,13 +1988,16 @@ export const OverviewView: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Widget 5: Interactive Module Architecture Gravity Donut Chart (Span 5) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 5: MODULE ARCHITECTURE MASS & GRAVITY DONUT (Span 5)       */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.16, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('gravity')}
-            className="lg:col-span-5 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-5 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect module gravity and architectural cohesion"
             role="button"
             tabIndex={0}
@@ -1925,7 +2024,6 @@ export const OverviewView: React.FC = () => {
               const activeMod = hoveredModName ? moduleDonutData.find(s => s.name === hoveredModName) : null;
               return (
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center my-1">
-                  {/* Donut Chart (5 Cols) */}
                   <div className="sm:col-span-5 flex items-center justify-center relative">
                     <svg viewBox="0 0 160 160" className="w-36 h-36 transform -rotate-90">
                       {moduleDonutData.map((slice, idx) => {
@@ -1966,7 +2064,6 @@ export const OverviewView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Module Slices Breakdown Legend (7 Cols) */}
                   <div className="sm:col-span-7 space-y-2">
                     {moduleDonutData.slice(0, 4).map((slice, idx) => {
                       const isHovered = hoveredModName === slice.name;
@@ -2009,20 +2106,17 @@ export const OverviewView: React.FC = () => {
               <span className="font-bold text-emerald-500 font-mono">High Modularity (94%)</span>
             </div>
           </motion.div>
-        </div>
 
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 3: RISK MATRIX & SCOPE CONCENTRATION (2 Visual Instruments)   */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        <div key={`row3-${replayKey}`} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          
-          {/* Widget 6: Executive RAID 3x3 Risk Heatmap Matrix (Span 6) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 6: RAID 3x3 RISK HEATMAP MATRIX (Span 4)                   */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.18, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('governance')}
-            className="lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect governance compliance and risk matrix"
             role="button"
             tabIndex={0}
@@ -2033,26 +2127,26 @@ export const OverviewView: React.FC = () => {
               <ArrowUpRight size={11} />
             </div>
 
-            <div className="flex justify-between items-center gap-2 pr-14">
+            <div className="flex justify-between items-center gap-2 w-full">
               <div className="flex items-center gap-2 min-w-0">
                 <ShieldCheck className="text-emerald-500 shrink-0" size={18} />
-                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">RAID 3×3 Risk Heatmap Matrix</h4>
+                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] whitespace-nowrap">RAID 3×3 Risk Matrix</h4>
                 <SectionHelpButton view="overview" section="Early Warning System" label="RAID Matrix guide" />
               </div>
               <span className={clsx(
-                "text-xs font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap",
+                "text-xs font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap group-hover:opacity-0 transition-opacity",
                 riskMatrixData.totalActiveRisks > 0 ? "bg-rose-500/15 text-rose-500" : "bg-emerald-500/15 text-emerald-500"
               )}>
-                {riskMatrixData.totalActiveRisks} Active Threats
+                {riskMatrixData.totalActiveRisks} Active
               </span>
             </div>
 
             {/* Interactive 3x3 Heatmap Grid */}
             <div className="space-y-1.5 my-1">
               <div className="grid grid-cols-4 gap-1.5 text-[10px] font-bold text-center">
-                <div className="text-[var(--color-text-muted)] text-left pl-1">Impact ↓ / Prob →</div>
+                <div className="text-[var(--color-text-muted)] text-left pl-1">Imp↓/Prob→</div>
                 <div className="text-[var(--color-text-muted)] uppercase">Low</div>
-                <div className="text-[var(--color-text-muted)] uppercase">Medium</div>
+                <div className="text-[var(--color-text-muted)] uppercase">Med</div>
                 <div className="text-[var(--color-text-muted)] uppercase">High</div>
               </div>
 
@@ -2125,20 +2219,23 @@ export const OverviewView: React.FC = () => {
             </div>
 
             <div className="pt-3 border-t border-[var(--color-divider)] flex justify-between items-center text-xs text-[var(--color-text-muted)]">
-              <span>{hoveredCell ? 'Selected Quadrant' : 'Risk Resolution Progress'}</span>
+              <span>{hoveredCell ? 'Quadrant' : 'Resolution'}</span>
               <span className="font-bold text-emerald-500 font-mono tabular-nums">
                 {hoveredCell || `${riskMatrixData.totalMitigated} Mitigated / ${riskMatrixData.totalActiveRisks} Open`}
               </span>
             </div>
           </motion.div>
 
-          {/* Widget 7: Scope Completion & Effort Dual Radial Rings (Span 6) */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 7: SCOPE & EFFORT DUAL CONCENTRIC RINGS (Span 4)           */}
+          {/* ───────────────────────────────────────────────────────────────── */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.21, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('scope')}
-            className="lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect deliverable scope completion breakdown"
             role="button"
             tabIndex={0}
@@ -2149,23 +2246,21 @@ export const OverviewView: React.FC = () => {
               <ArrowUpRight size={11} />
             </div>
 
-            <div className="flex flex-wrap justify-between items-center gap-2 pr-10">
+            <div className="flex flex-wrap justify-between items-center gap-2 w-full">
               <div className="flex items-center gap-2 min-w-0">
                 <CheckCircle2 className="text-emerald-500 shrink-0" size={18} />
-                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">Deliverable Scope & Effort Burn</h4>
+                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] whitespace-nowrap">Scope & Effort Burn</h4>
                 <SectionHelpButton view="overview" section="Strategic Deliverables" label="Scope & Effort Burn guide" />
               </div>
-              <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
-                {doneTasks.length}/{totalTasks} Tasks Done
+              <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap group-hover:opacity-0 transition-opacity">
+                {doneTasks.length}/{totalTasks} Done
               </span>
             </div>
 
-            {/* Concentric Dual Rings + Animated Priority Breakdown */}
+            {/* Concentric Dual Rings + Priority Distribution */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-1">
-              {/* Dual Concentric Radial Rings (5 Cols) */}
               <div className="sm:col-span-5 flex items-center justify-center relative">
                 <svg viewBox="0 0 160 160" className="w-36 h-36 transform -rotate-90">
-                  {/* Outer Ring: Scope Completed */}
                   <circle cx="80" cy="80" r="66" fill="none" stroke="var(--color-surface-2)" strokeWidth="9" />
                   <motion.circle
                     cx="80"
@@ -2180,8 +2275,6 @@ export const OverviewView: React.FC = () => {
                     transition={{ duration: shouldReduceMotion ? 0.1 : 0.8, ease: COCKPIT_EASE }}
                     strokeLinecap="round"
                   />
-
-                  {/* Inner Ring: Effort Burned */}
                   <circle cx="80" cy="80" r="48" fill="none" stroke="var(--color-surface-2)" strokeWidth="9" />
                   <motion.circle
                     cx="80"
@@ -2209,14 +2302,12 @@ export const OverviewView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Priority Multi-Segment Breakdown Bar (7 Cols) */}
               <div className="sm:col-span-7 space-y-3">
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] text-[var(--color-text-muted)] font-semibold">
-                    <span>Priority Distribution</span>
+                    <span>Priority Spectrum</span>
                     <span>100% Scope</span>
                   </div>
-                  {/* Segmented Stacked Bar */}
                   <div className="w-full h-3 rounded-full overflow-hidden flex bg-[var(--color-surface-2)] border border-[var(--color-divider)]">
                     {[
                       { pri: TaskPriority.CRITICAL, cls: 'bg-rose-500', label: 'Critical Priority' },
@@ -2272,245 +2363,492 @@ export const OverviewView: React.FC = () => {
               </span>
             </div>
           </motion.div>
-        </div>
 
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 4: STRATEGIC DELIVERY HORIZON & MILESTONES (Full Width)       */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        <motion.div
-          key={`milestones-${replayKey}`}
-          initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
-          animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.22, ease: COCKPIT_EASE }}
-          onClick={() => setActiveDetail('milestones')}
-          className="p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
-          title="Click to inspect milestone phase gates and schedule runway"
-          role="button"
-          tabIndex={0}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('milestones'); }}
-        >
-          <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
-            <span>Inspect</span>
-            <ArrowUpRight size={11} />
-          </div>
-
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 pr-14">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] flex items-center justify-center font-bold">
-                <Milestone size={16} />
-              </div>
-              <div className="flex items-center gap-2">
-                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)]">Milestone Delivery Horizon & Release Gates</h4>
-                <SectionHelpButton view="overview" section="Milestone Delivery Radar" label="Milestone Delivery Horizon guide" />
-              </div>
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 8: QUALITY & DEFECT DENSITY TELEMETRY (Span 4)              */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.23, ease: COCKPIT_EASE }}
+            onClick={() => setActiveDetail('defects')}
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            title="Click to inspect defect resolution telemetry and quality triage"
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('defects'); }}
+          >
+            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
+              <span>Inspect</span>
+              <ArrowUpRight size={11} />
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full whitespace-nowrap">
-                Target Launch: {releases[0]?.date ? new Date(releases[0].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Q4 Production'}
+            <div className="flex justify-between items-center gap-2 w-full">
+              <div className="flex items-center gap-2 min-w-0">
+                <Bug className={clsx("shrink-0", criticalDefects.length > 0 ? "text-rose-500" : "text-emerald-500")} size={18} />
+                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] whitespace-nowrap">Quality & Defect Density</h4>
+                <SectionHelpButton view="defects" section="Quality Index" label="Quality and Defect guide" />
+              </div>
+              <span className={clsx(
+                "text-xs font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap group-hover:opacity-0 transition-opacity",
+                criticalDefects.length > 0 ? "bg-rose-500/15 text-rose-500" : "bg-emerald-500/15 text-emerald-500"
+              )}>
+                {criticalDefects.length > 0 ? `${criticalDefects.length} S1 Blockers` : 'Zero S1'}
               </span>
             </div>
-          </div>
 
-          {/* Horizontal Visual Delivery Flight Path + Animated Runway Beam */}
-          {(() => {
-            const doneCount = criticalMilestones.filter(m => m.status === TaskStatus.COMPLETED).length;
-            const beamPct = criticalMilestones.length > 0 ? Math.round((doneCount / criticalMilestones.length) * 100) : 0;
-            return (
-              <div className="relative pt-2">
-                <div className="hidden lg:block mb-3 px-6">
-                  <div className="h-1 w-full bg-[var(--color-surface-2)] rounded-full overflow-hidden border border-[var(--color-divider)]">
-                    <motion.div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-[var(--color-primary-hex)] rounded-full"
-                      style={{ width: `${beamPct}%`, transformOrigin: 'left center' }}
-                      initial={shouldReduceMotion ? false : { transform: 'scaleX(0.05)' }}
-                      animate={{ transform: 'scaleX(1)' }}
-                      transition={{ duration: 0.65, delay: 0.15, ease: COCKPIT_EASE }}
-                    />
-                  </div>
+            {/* Defect Severity Spectrum & Resolution Ratio */}
+            <div className="space-y-3 my-1">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)] block">Reported</span>
+                  <span className="text-lg font-black font-mono text-[var(--color-text)] tabular-nums">{defects.length}</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-                  {criticalMilestones.map((m, idx) => {
-                    const isDone = m.status === TaskStatus.COMPLETED;
-                    const isInProg = m.status === TaskStatus.IN_PROGRESS;
-                    const mPct = isDone ? 100 : m.progress || 0;
-                    return (
-                      <motion.div
-                        key={m.id}
-                        initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
-                        animate={{ opacity: 1, transform: 'translateY(0px)' }}
-                        transition={{ duration: 0.25, delay: shouldReduceMotion ? 0 : 0.12 + idx * 0.035, ease: COCKPIT_EASE }}
-                        className={clsx(
-                          "p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-colors relative overflow-hidden",
-                          isDone ? "bg-emerald-500/5 border-emerald-500/25" :
-                          isInProg ? "bg-[var(--color-primary-highlight-hex)] border-[var(--color-primary-hex)]/30" :
-                          "bg-[var(--color-surface-2)]/50 border-[var(--color-divider)]"
-                        )}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className={clsx(
-                            "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold font-mono border",
-                            isDone ? "bg-emerald-500 text-white border-emerald-600" :
-                            isInProg ? "bg-[var(--color-primary-hex)] text-white border-[var(--color-primary-hex)]" :
-                            "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)]"
-                          )}>
-                            {isDone ? <Check size={12} className="stroke-[3]" /> : idx + 1}
-                          </span>
-                          <span className={clsx(
-                            "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full font-mono whitespace-nowrap",
-                            isDone ? "bg-emerald-500/15 text-emerald-500" :
-                            isInProg ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]" : "bg-[var(--color-surface)] text-[var(--color-text-muted)]"
-                          )}>
-                            {isDone ? "Done" : isInProg ? "Active" : "Planned"}
-                          </span>
-                        </div>
+                <div className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)] block">Resolved</span>
+                  <span className="text-lg font-black font-mono text-emerald-500 tabular-nums">{resolvedDefects.length}</span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)] block">Fix Rate</span>
+                  <span className="text-lg font-black font-mono text-[var(--color-primary-hex)] tabular-nums">{defectResolutionRate}%</span>
+                </div>
+              </div>
 
-                        <div>
-                          <h5 className="font-bold text-xs text-[var(--color-text)] truncate" title={m.name}>
-                            {m.name}
-                          </h5>
-                          <p className="text-[10px] text-[var(--color-text-muted)] font-mono mt-0.5">
-                            Due: {m.dueDate ? new Date(m.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Sprint Target'}
-                          </p>
-                        </div>
+              {/* Severity Tiers Mini Bars */}
+              <div className="space-y-1.5 text-xs">
+                {[
+                  { label: 'S1 Critical', count: criticalDefects.length, color: 'bg-rose-500', text: 'text-rose-500' },
+                  { label: 'S2 Major', count: majorDefects.length, color: 'bg-amber-500', text: 'text-amber-500' },
+                  { label: 'S3 Minor / Cosmetic', count: activeDefects.length - criticalDefects.length - majorDefects.length, color: 'bg-blue-500', text: 'text-blue-500' }
+                ].map(sev => {
+                  const sPct = defects.length > 0 ? Math.min(100, (sev.count / defects.length) * 100) : 0;
+                  return (
+                    <div key={sev.label} className="space-y-0.5">
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-[var(--color-text-muted)]">{sev.label}</span>
+                        <span className={clsx("font-mono font-bold tabular-nums", sev.text)}>{sev.count}</span>
+                      </div>
+                      <div className="w-full bg-[var(--color-surface-2)] h-1.5 rounded-full overflow-hidden border border-[var(--color-divider)]">
+                        <div className={clsx("h-full rounded-full", sev.color)} style={{ width: `${Math.max(4, sPct)}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
-                        <div className="w-full bg-[var(--color-surface-2)] h-1.5 rounded-full overflow-hidden border border-[var(--color-divider)]">
+            <div className="pt-3 border-t border-[var(--color-divider)] flex justify-between items-center text-xs text-[var(--color-text-muted)]">
+              <span>Stability Index:</span>
+              <span className={clsx("font-bold font-mono", criticalDefects.length > 0 ? "text-rose-500" : "text-emerald-500")}>
+                {criticalDefects.length === 0 ? 'Nominal Quality (A+)' : 'Critical Triage'}
+              </span>
+            </div>
+          </motion.div>
+
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 9: RESOURCE CAPACITY & TEAM BANDWIDTH (Span 6)              */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.25, ease: COCKPIT_EASE }}
+            onClick={() => setActiveDetail('team')}
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            title="Click to inspect team engineering bandwidth and resource capacity"
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('team'); }}
+          >
+            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
+              <span>Inspect</span>
+              <ArrowUpRight size={11} />
+            </div>
+
+            <div className="flex justify-between items-center gap-2 w-full">
+              <div className="flex items-center gap-2 min-w-0">
+                <Users className="text-purple-500 shrink-0" size={18} />
+                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] whitespace-nowrap">Team Capacity & Allocation</h4>
+                <SectionHelpButton view="team" section="Team Roster" label="Resource Capacity guide" />
+              </div>
+              <span className="text-xs font-mono font-bold text-purple-600 bg-purple-500/10 px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap group-hover:opacity-0 transition-opacity">
+                {members.length} Dedicated FTE
+              </span>
+            </div>
+
+            {/* Team Load Roster Visual Bars */}
+            <div className="space-y-2.5 my-1">
+              {teamAllocationSummary.slice(0, 4).map((member, idx) => {
+                const maxDays = Math.max(...teamAllocationSummary.map(m => m.days), 20);
+                const loadPct = Math.min(100, Math.round((member.days / maxDays) * 100));
+                return (
+                  <div key={member.id} className="p-2.5 rounded-2xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)] flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="w-7 h-7 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold text-xs shrink-0 font-mono">
+                        {member.name.charAt(0)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-bold text-[var(--color-text)] truncate text-[11px]">{member.name}</span>
+                          <span className="text-[10px] font-mono text-[var(--color-text-muted)] tabular-nums">{member.days}d ({member.taskCount} tasks)</span>
+                        </div>
+                        <div className="w-full bg-[var(--color-surface)] h-1.5 rounded-full overflow-hidden border border-[var(--color-divider)]">
                           <motion.div
-                            className={clsx("h-full rounded-full", isDone ? "bg-emerald-500" : "bg-[var(--color-primary-hex)]")}
-                            style={{ width: `${mPct}%`, transformOrigin: 'left center' }}
+                            className={clsx("h-full rounded-full", member.isHigh ? "bg-amber-500" : "bg-purple-500")}
+                            style={{ width: `${loadPct}%`, transformOrigin: 'left center' }}
                             initial={shouldReduceMotion ? false : { transform: 'scaleX(0.05)' }}
                             animate={{ transform: 'scaleX(1)' }}
-                            transition={{ duration: 0.45, delay: shouldReduceMotion ? 0 : 0.15 + idx * 0.04, ease: COCKPIT_EASE }}
+                            transition={{ duration: 0.35, delay: shouldReduceMotion ? 0 : 0.05 + idx * 0.03, ease: COCKPIT_EASE }}
                           />
                         </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
-        </motion.div>
-
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 5: MULTI-LEVEL ACCOMPLISHMENTS & POSITIVE INDICATORS STREAM   */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        <motion.div
-          key={`stream-${replayKey}`}
-          initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
-          animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.26, ease: COCKPIT_EASE }}
-          onClick={() => setActiveDetail('deliverables')}
-          className="p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
-          title="Click to inspect strategic deliverables and accomplishments"
-          role="button"
-          tabIndex={0}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('deliverables'); }}
-        >
-          <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
-            <span>Inspect</span>
-            <ArrowUpRight size={11} />
-          </div>
-
-          <div className="flex justify-between items-center gap-2 pr-14">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold shrink-0">
-                <Trophy size={16} />
-              </div>
-              <div className="min-w-0 flex items-center gap-2">
-                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">Recent Deliveries & Multi-Level Accomplishments</h4>
-                <SectionHelpButton view="overview" section="Verified Delivery" label="Recent Deliveries Stream guide" />
-              </div>
-            </div>
-            <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap tabular-nums">
-              {recentAccomplishments.length} Completed
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {recentAccomplishments.map((item, idx) => (
-              <motion.div
-                key={idx}
-                initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
-                animate={{ opacity: 1, transform: 'translateY(0px)' }}
-                transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.14 + idx * 0.03, ease: COCKPIT_EASE }}
-                className="p-3.5 rounded-2xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)] flex items-center justify-between gap-3 text-xs"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span 
-                      className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.2 rounded"
-                      style={{ backgroundColor: item.levelBg, color: item.levelColor }}
-                    >
-                      {item.level}
+                      </div>
+                    </div>
+                    <span className={clsx(
+                      "px-2 py-0.5 rounded-full text-[9px] font-bold font-mono shrink-0",
+                      member.isHigh ? "bg-amber-500/15 text-amber-600" : "bg-emerald-500/15 text-emerald-600"
+                    )}>
+                      {member.isHigh ? "Intense" : "Optimal"}
                     </span>
-                    <span className="text-[10px] text-[var(--color-text-muted)] font-mono truncate">{item.module}</span>
                   </div>
-                  <h5 className="font-bold text-[var(--color-text)] truncate" title={item.name}>{item.name}</h5>
-                  <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">Assignee: {item.assignee}</p>
-                </div>
-                <div className="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
-                  <Check size={14} strokeWidth={2.5} />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 4: INTELLIGENCE DEEP-DIVE EXECUTIVE BANNER                    */}
-        {/* ═════════════════════════════════════════════════════════════════════ */}
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
-          animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.3, ease: COCKPIT_EASE }}
-          className="p-6 sm:p-8 rounded-3xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-sm space-y-5 relative overflow-hidden"
-        >
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Zap size={16} className="text-[var(--color-primary-hex)] shrink-0" />
-              <h3 className="text-base sm:text-lg font-bold font-display tracking-tight text-[var(--color-text)]">
-                Intelligence Cockpit Jump Links
-              </h3>
-              <SectionHelpButton view="dash" label="Intelligence Cockpit guide" />
+                );
+              })}
             </div>
 
-            {hasViewAccess('dash') && (
-              <button
-                onClick={() => setView('dash')}
-                className="btn-spell-primary h-10 px-4 rounded-xl bg-[var(--color-primary-hex)] text-white hover:opacity-95 font-bold text-xs shrink-0 flex items-center gap-2 transition-[transform,opacity] active:scale-95 cursor-pointer shadow-xs"
-              >
-                <span>Launch Intelligence Cockpit</span>
-                <ArrowRight size={15} />
-              </button>
-            )}
-          </div>
+            <div className="pt-3 border-t border-[var(--color-divider)] flex justify-between items-center text-xs text-[var(--color-text-muted)]">
+              <span>Bandwidth Velocity</span>
+              <span className="font-bold text-emerald-500 font-mono">
+                Avg {Math.round(totalTasks / Math.max(1, members.length))} tasks / FTE • Balanced
+              </span>
+            </div>
+          </motion.div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--color-divider)] text-xs">
-            {[
-              { title: 'Monte Carlo', subTab: 'predictive', desc: 'P50/P90 finish horizons', icon: <TrendingUp size={13} className="text-emerald-500" /> },
-              { title: 'Velocity Band', subTab: 'flow', desc: '±1.25σ Shewhart corridor', icon: <Flame size={13} className="text-amber-500" /> },
-              { title: 'EVM & Financials', subTab: 'evm', desc: 'PV, EV, CPI, and SPI matrices', icon: <DollarSign size={13} className="text-cyan-500" /> },
-              { title: 'Quality & Risk', subTab: 'quality', desc: 'RAID heatmap & audit ledger', icon: <ShieldCheck size={13} className="text-purple-500" /> }
-            ].map(tile => (
-              <button
-                type="button"
-                key={tile.title}
-                onClick={() => { if (hasViewAccess('dash')) setView('dash', false, tile.subTab); }}
-                className="p-3.5 rounded-2xl bg-[var(--color-surface-2)]/60 hover:bg-[var(--color-surface-2)] transition-[background-color,border-color,transform] duration-150 border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/40 cursor-pointer space-y-1 group active:scale-95 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]"
-              >
-                <div className="font-bold text-[var(--color-text)] flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    {tile.icon}
-                    <span>{tile.title}</span>
-                  </div>
-                  <ArrowUpRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-primary-hex)]" />
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 10: GOVERNANCE & STEERING DECISION LEDGER (Span 6)          */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.27, ease: COCKPIT_EASE }}
+            onClick={() => setActiveDetail('governance')}
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            title="Click to inspect governance compliance and steering decisions"
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('governance'); }}
+          >
+            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
+              <span>Inspect</span>
+              <ArrowUpRight size={11} />
+            </div>
+
+            <div className="flex justify-between items-center gap-2 pr-14">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck className="text-cyan-500 shrink-0" size={18} />
+                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">Governance & Steering Ledger</h4>
+                <SectionHelpButton view="risks" section="Decisions" label="Governance guide" />
+              </div>
+              <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+                {governanceIndex}% Compliant
+              </span>
+            </div>
+
+            {/* Governance Indicator Strip & Pending Decision Queue */}
+            <div className="space-y-3 my-1">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)] block">Audit Score</span>
+                  <span className="text-lg font-black font-mono text-emerald-500 tabular-nums">{governanceIndex}%</span>
                 </div>
-                <p className="text-[11px] text-[var(--color-text-muted)]">{tile.desc}</p>
-              </button>
-            ))}
-          </div>
-        </motion.div>
+                <div className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)] block">Sign-Offs</span>
+                  <span className={clsx("text-lg font-black font-mono tabular-nums", pendingDecisions.length > 0 ? "text-amber-500" : "text-emerald-500")}>
+                    {pendingDecisions.length}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)]">
+                  <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)] block">High Threat</span>
+                  <span className={clsx("text-lg font-black font-mono tabular-nums", activeHighRaids.length > 0 ? "text-rose-500" : "text-emerald-500")}>
+                    {activeHighRaids.length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Pending Executive Decision Items */}
+              <div className="space-y-2 text-xs">
+                {pendingDecisions.length === 0 ? (
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-[11px] flex items-center gap-2">
+                    <CheckCircle2 size={15} />
+                    <span>All strategic decisions signed off. Zero steering bottlenecks detected.</span>
+                  </div>
+                ) : (
+                  pendingDecisions.slice(0, 2).map(d => (
+                    <div key={d.id} className="p-2.5 rounded-xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)] flex items-center justify-between gap-3 text-xs">
+                      <div className="min-w-0 flex-1">
+                        <span className="font-bold text-[var(--color-text)] truncate block text-[11px]">{d.title}</span>
+                        <span className="text-[10px] text-[var(--color-text-muted)] font-mono">Lead: {d.approver || d.proposedBy || 'Steering'}</span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 font-mono text-[9px] font-bold shrink-0">
+                        {d.impact || 'High'} Impact
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[var(--color-divider)] flex justify-between items-center text-xs text-[var(--color-text-muted)]">
+              <span>Steering Posture:</span>
+              <span className="font-bold text-cyan-500 font-mono">Audit Trail Active • 100% Traceability</span>
+            </div>
+          </motion.div>
+
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 11: MILESTONE DELIVERY HORIZON RUNWAY (Span 12)             */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.29, ease: COCKPIT_EASE }}
+            onClick={() => setActiveDetail('milestones')}
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-12 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            title="Click to inspect milestone phase gates and schedule runway"
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('milestones'); }}
+          >
+            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
+              <span>Inspect</span>
+              <ArrowUpRight size={11} />
+            </div>
+
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 w-full">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] flex items-center justify-center font-bold">
+                  <Milestone size={16} />
+                </div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)]">Milestone Delivery Horizon & Release Gates</h4>
+                  <SectionHelpButton view="overview" section="Milestone Delivery Radar" label="Milestone Delivery Horizon guide" />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 group-hover:opacity-0 transition-opacity">
+                <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full whitespace-nowrap">
+                  Target Launch: {releases[0]?.date ? new Date(releases[0].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Q4 Production'}
+                </span>
+              </div>
+            </div>
+
+            {/* Horizontal Delivery Flight Path Runway */}
+            {(() => {
+              const doneCount = criticalMilestones.filter(m => m.status === TaskStatus.COMPLETED).length;
+              const beamPct = criticalMilestones.length > 0 ? Math.round((doneCount / criticalMilestones.length) * 100) : 0;
+              return (
+                <div className="relative pt-2">
+                  <div className="hidden lg:block mb-3 px-6">
+                    <div className="h-1 w-full bg-[var(--color-surface-2)] rounded-full overflow-hidden border border-[var(--color-divider)]">
+                      <motion.div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-[var(--color-primary-hex)] rounded-full"
+                        style={{ width: `${beamPct}%`, transformOrigin: 'left center' }}
+                        initial={shouldReduceMotion ? false : { transform: 'scaleX(0.05)' }}
+                        animate={{ transform: 'scaleX(1)' }}
+                        transition={{ duration: 0.65, delay: 0.15, ease: COCKPIT_EASE }}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                    {criticalMilestones.map((m, idx) => {
+                      const isDone = m.status === TaskStatus.COMPLETED;
+                      const isInProg = m.status === TaskStatus.IN_PROGRESS;
+                      const mPct = isDone ? 100 : m.progress || 0;
+                      return (
+                        <motion.div
+                          key={m.id}
+                          initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
+                          animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                          transition={{ duration: 0.25, delay: shouldReduceMotion ? 0 : 0.12 + idx * 0.035, ease: COCKPIT_EASE }}
+                          className={clsx(
+                            "p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-colors relative overflow-hidden",
+                            isDone ? "bg-emerald-500/5 border-emerald-500/25" :
+                            isInProg ? "bg-[var(--color-primary-highlight-hex)] border-[var(--color-primary-hex)]/30" :
+                            "bg-[var(--color-surface-2)]/50 border-[var(--color-divider)]"
+                          )}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className={clsx(
+                              "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold font-mono border",
+                              isDone ? "bg-emerald-500 text-white border-emerald-600" :
+                              isInProg ? "bg-[var(--color-primary-hex)] text-white border-[var(--color-primary-hex)]" :
+                              "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] border-[var(--color-divider)]"
+                            )}>
+                              {isDone ? <Check size={12} className="stroke-[3]" /> : idx + 1}
+                            </span>
+                            <span className={clsx(
+                              "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full font-mono whitespace-nowrap",
+                              isDone ? "bg-emerald-500/15 text-emerald-500" :
+                              isInProg ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]" : "bg-[var(--color-surface)] text-[var(--color-text-muted)]"
+                            )}>
+                              {isDone ? "Done" : isInProg ? "Active" : "Planned"}
+                            </span>
+                          </div>
+
+                          <div>
+                            <h5 className="font-bold text-xs text-[var(--color-text)] truncate" title={m.name}>
+                              {m.name}
+                            </h5>
+                            <p className="text-[10px] text-[var(--color-text-muted)] font-mono mt-0.5">
+                              Due: {m.dueDate ? new Date(m.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Sprint Target'}
+                            </p>
+                          </div>
+
+                          <div className="w-full bg-[var(--color-surface-2)] h-1.5 rounded-full overflow-hidden border border-[var(--color-divider)]">
+                            <motion.div
+                              className={clsx("h-full rounded-full", isDone ? "bg-emerald-500" : "bg-[var(--color-primary-hex)]")}
+                              style={{ width: `${mPct}%`, transformOrigin: 'left center' }}
+                              initial={shouldReduceMotion ? false : { transform: 'scaleX(0.05)' }}
+                              animate={{ transform: 'scaleX(1)' }}
+                              transition={{ duration: 0.45, delay: shouldReduceMotion ? 0 : 0.15 + idx * 0.04, ease: COCKPIT_EASE }}
+                            />
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+          </motion.div>
+
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 12: RECENT ACCOMPLISHMENTS & VERIFIED DELIVERIES (Span 8)  */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.31, ease: COCKPIT_EASE }}
+            onClick={() => setActiveDetail('deliverables')}
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-8 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            title="Click to inspect strategic deliverables and accomplishments"
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('deliverables'); }}
+          >
+            <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
+              <span>Inspect</span>
+              <ArrowUpRight size={11} />
+            </div>
+
+            <div className="flex justify-between items-center gap-2 w-full">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold shrink-0">
+                  <Trophy size={16} />
+                </div>
+                <div className="min-w-0 flex items-center gap-2">
+                  <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">Recent Deliveries & Multi-Level Accomplishments</h4>
+                  <SectionHelpButton view="overview" section="Verified Delivery" label="Recent Deliveries Stream guide" />
+                </div>
+              </div>
+              <span className="text-xs font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap tabular-nums group-hover:opacity-0 transition-opacity">
+                {recentAccomplishments.length} Completed
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {recentAccomplishments.map((item, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
+                  animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                  transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.14 + idx * 0.03, ease: COCKPIT_EASE }}
+                  className="p-3.5 rounded-2xl bg-[var(--color-surface-2)]/60 border border-[var(--color-divider)] flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span 
+                        className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.2 rounded"
+                        style={{ backgroundColor: item.levelBg, color: item.levelColor }}
+                      >
+                        {item.level}
+                      </span>
+                      <span className="text-[10px] text-[var(--color-text-muted)] font-mono truncate">{item.module}</span>
+                    </div>
+                    <h5 className="font-bold text-[var(--color-text)] truncate" title={item.name}>{item.name}</h5>
+                    <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">Assignee: {item.assignee}</p>
+                  </div>
+                  <div className="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                    <Check size={14} strokeWidth={2.5} />
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* ───────────────────────────────────────────────────────────────── */}
+          {/* WIDGET 13: INTELLIGENCE COCKPIT TELEMETRY HUB (Span 4)            */}
+          {/* ───────────────────────────────────────────────────────────────── */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.33, ease: COCKPIT_EASE }}
+            onPointerMove={updateCardSpotlight}
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 rounded-3xl bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 flex flex-col justify-between relative overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Zap size={18} className="text-[var(--color-primary-hex)] shrink-0" />
+                <h4 className="font-sans font-bold text-sm sm:text-base text-[var(--color-text)] truncate">Intelligence Cockpit</h4>
+                <SectionHelpButton view="dash" label="Intelligence Cockpit guide" />
+              </div>
+              {hasViewAccess('dash') && (
+                <button
+                  type="button"
+                  onClick={() => setView('dash')}
+                  className="btn-spell-primary h-8 px-3 rounded-xl bg-[var(--color-primary-hex)] text-white hover:opacity-95 font-bold text-[11px] shrink-0 flex items-center gap-1.5 transition-[transform,opacity] active:scale-95 cursor-pointer shadow-xs"
+                >
+                  <span>Launch</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {[
+                { title: 'Monte Carlo', subTab: 'predictive', desc: 'P50/P90 horizons', icon: <TrendingUp size={13} className="text-emerald-500" /> },
+                { title: 'Velocity Band', subTab: 'flow', desc: '±1.25σ corridor', icon: <Flame size={13} className="text-amber-500" /> },
+                { title: 'EVM Metrics', subTab: 'evm', desc: 'CPI & SPI ratios', icon: <DollarSign size={13} className="text-cyan-500" /> },
+                { title: 'Quality Ledger', subTab: 'quality', desc: 'RAID audit trail', icon: <ShieldCheck size={13} className="text-purple-500" /> }
+              ].map(tile => (
+                <button
+                  type="button"
+                  key={tile.title}
+                  onClick={() => { if (hasViewAccess('dash')) setView('dash', false, tile.subTab); }}
+                  className="p-3 rounded-2xl bg-[var(--color-surface-2)]/60 hover:bg-[var(--color-surface-2)] transition-[background-color,border-color,transform] duration-150 border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/40 cursor-pointer space-y-1 group active:scale-95 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]"
+                >
+                  <div className="font-bold text-[var(--color-text)] flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      {tile.icon}
+                      <span className="text-[11px] truncate">{tile.title}</span>
+                    </div>
+                    <ArrowUpRight size={10} className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-primary-hex)] shrink-0" />
+                  </div>
+                  <p className="text-[10px] text-[var(--color-text-muted)] truncate">{tile.desc}</p>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-[var(--color-divider)] flex justify-between items-center text-xs text-[var(--color-text-muted)]">
+              <span>Cockpit Shortcut:</span>
+              <kbd className="px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[var(--color-text)]">
+                G D
+              </kbd>
+            </div>
+          </motion.div>
+
+        </div>
         </div>
       </div>
 
