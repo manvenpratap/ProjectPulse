@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Verification suite for Perspective-powered Interactive Pivot Studio in ProjectPulse 2.0.
-Verifies service contracts, row transformations, preset schemas, and ReportView integration.
+Verifies service contracts, row transformations, preset schemas, visual categories, and ReportView integration.
 """
 
 import sys
@@ -28,14 +28,33 @@ def test_presets_configuration():
     with open(service_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    preset_ids = ["module_status_matrix", "release_readiness", "resource_allocation", "variance_analysis", "priority_heatmap"]
-    for pid in preset_ids:
+    # Core chart plugins
+    expected_plugins = ["'Treemap'", "'Sunburst'", "'Y Bar'", "'Heatmap'", "'X/Y Scatter'", "'Datagrid'"]
+    for plugin in expected_plugins:
+        assert f"plugin: {plugin}" in content, f"Plugin {plugin} missing from presets"
+
+    # Multi-dataset support
+    assert "dataset: 'tasks'" in content, "Tasks presets missing"
+    assert "dataset: 'deliveries'" in content, "Deliveries presets missing"
+    assert "dataset: 'defects'" in content, "Defects presets missing"
+
+    # Key preset IDs
+    expected_preset_ids = [
+        "tasks_module_treemap",
+        "tasks_architecture_sunburst",
+        "tasks_resource_workload",
+        "tasks_priority_heatmap",
+        "tasks_effort_scatter",
+        "tasks_module_matrix",
+        "deliveries_release_sunburst",
+        "deliveries_variance_bar",
+        "defects_severity_treemap",
+        "defects_triage_heatmap",
+    ]
+    for pid in expected_preset_ids:
         assert f"id: '{pid}'" in content, f"Preset '{pid}' missing from PIVOT_PRESETS"
 
-    assert "plugin: 'Datagrid'" in content, "Missing Datagrid preset"
-    assert "plugin: 'Y Bar'" in content, "Missing Y Bar preset"
-    assert "plugin: 'Heatmap'" in content, "Missing Heatmap preset"
-    print("✓ PIVOT_PRESETS configurations and plugins verified")
+    print("✓ Rich visual PIVOT_PRESETS (Treemaps, Sunbursts, Heatmaps, Bars, Grids) verified")
 
 def test_report_view_integration():
     report_view_path = os.path.join(PROJECT_ROOT, "src", "components", "reports", "ReportView.tsx")
@@ -47,7 +66,8 @@ def test_report_view_integration():
     assert "'pivot'" in content, "pivot subtab missing in ReportType"
     assert "InteractivePivotStudio" in content, "InteractivePivotStudio component not rendered"
     assert "{ id: 'pivot', label: 'Pivot Studio'" in content, "Pivot Studio button missing in tab selector"
-    print("✓ ReportView.tsx integration verified")
+    assert "Focus Mode" in content, "Focus Mode button missing in ReportView PageHeader"
+    print("✓ ReportView.tsx integration and dual Focus Mode verified")
 
 def test_interactive_pivot_studio_component():
     studio_path = os.path.join(PROJECT_ROOT, "src", "components", "reports", "InteractivePivotStudio.tsx")
@@ -57,11 +77,13 @@ def test_interactive_pivot_studio_component():
 
     assert "PerspectiveViewer" in content, "PerspectiveViewer not used"
     assert "activeDataset" in content, "Dataset selector state missing"
+    assert "createPortal" in content, "createPortal missing for full-viewport Focus Mode"
     assert "tasksToPerspectiveRows" in content, "Task rows transformer missing"
     assert "deliveriesToPerspectiveRows" in content, "Deliveries rows transformer missing"
     assert "defectsToPerspectiveRows" in content, "Defects rows transformer missing"
-    assert "isFullscreen" in content, "Fullscreen toggle missing"
-    print("✓ InteractivePivotStudio.tsx component implementation verified")
+    assert "filteredPresets" in content, "Preset gallery filter missing"
+    assert "Exit Focus Mode" in content, "Exit Focus Mode button missing"
+    print("✓ InteractivePivotStudio.tsx rich gallery & portal verified")
 
 def test_css_container_styling():
     css_path = os.path.join(PROJECT_ROOT, "src", "index.css")

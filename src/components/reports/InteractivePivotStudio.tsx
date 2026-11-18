@@ -11,7 +11,7 @@ import {
   deliveriesToPerspectiveRows,
   defectsToPerspectiveRows,
   PIVOT_PRESETS,
-  type PivotPresetId,
+  type VisualCategory,
   type PivotPreset,
 } from '../../services/perspectiveService';
 import {
@@ -26,7 +26,14 @@ import {
   Bug,
   Info,
   Zap,
-  X,
+  LayoutGrid,
+  PieChart,
+  Flame,
+  BarChart3,
+  Activity,
+  Check,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import Button from '../shared/Button';
 import clsx from 'clsx';
@@ -34,11 +41,48 @@ import { motion, AnimatePresence } from 'motion/react';
 
 type DatasetType = 'tasks' | 'deliveries' | 'defects';
 
+function getCategoryIcon(cat: VisualCategory) {
+  switch (cat) {
+    case 'treemap':
+      return LayoutGrid;
+    case 'sunburst':
+      return PieChart;
+    case 'heatmap':
+      return Flame;
+    case 'bar':
+      return BarChart3;
+    case 'scatter':
+      return Activity;
+    case 'grid':
+    default:
+      return Table2;
+  }
+}
+
+function getCategoryColor(cat: VisualCategory) {
+  switch (cat) {
+    case 'treemap':
+      return 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
+    case 'sunburst':
+      return 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20';
+    case 'heatmap':
+      return 'text-amber-500 bg-amber-500/10 border-amber-500/20';
+    case 'bar':
+      return 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20';
+    case 'scatter':
+      return 'text-fuchsia-500 bg-fuchsia-500/10 border-fuchsia-500/20';
+    case 'grid':
+    default:
+      return 'text-blue-500 bg-blue-500/10 border-blue-500/20';
+  }
+}
+
 export const InteractivePivotStudio: React.FC = () => {
   const { state } = useProject();
   const [activeDataset, setActiveDataset] = useState<DatasetType>('tasks');
-  const [activePresetId, setActivePresetId] = useState<PivotPresetId | 'custom'>('module_status_matrix');
+  const [activePresetId, setActivePresetId] = useState<string>('tasks_module_treemap');
   const [config, setConfig] = useState<ViewerConfigUpdate>(() => PIVOT_PRESETS[0].config);
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   
   const [worker, setWorker] = useState<Client | null>(null);
   const [table, setTable] = useState<Table | null>(null);
@@ -48,6 +92,7 @@ export const InteractivePivotStudio: React.FC = () => {
   const [showTips, setShowTips] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const presetScrollRef = useRef<HTMLDivElement>(null);
 
   // Determine dark or light theme for Perspective based on active ProjectPulse theme
   const activeThemeDef = useMemo(() => {
@@ -172,10 +217,21 @@ export const InteractivePivotStudio: React.FC = () => {
     };
   }, [worker, activeDataset, state.tasks, state.deliveries, state.defects]);
 
-  // Filter presets matching current dataset
-  const availablePresets = useMemo(() => {
+  // Filter presets matching current dataset and visual category filter
+  const datasetPresets = useMemo(() => {
     return PIVOT_PRESETS.filter(p => p.dataset === activeDataset);
   }, [activeDataset]);
+
+  const filteredPresets = useMemo(() => {
+    if (activeCategoryFilter === 'all') return datasetPresets;
+    if (activeCategoryFilter === 'charts') {
+      return datasetPresets.filter(p => p.category !== 'grid');
+    }
+    if (activeCategoryFilter === 'grids') {
+      return datasetPresets.filter(p => p.category === 'grid');
+    }
+    return datasetPresets.filter(p => p.category === activeCategoryFilter);
+  }, [datasetPresets, activeCategoryFilter]);
 
   const handleSelectPreset = useCallback((preset: PivotPreset) => {
     setActivePresetId(preset.id);
@@ -184,6 +240,7 @@ export const InteractivePivotStudio: React.FC = () => {
 
   const handleDatasetChange = useCallback((newDataset: DatasetType) => {
     setActiveDataset(newDataset);
+    setActiveCategoryFilter('all');
     const firstPreset = PIVOT_PRESETS.find(p => p.dataset === newDataset);
     if (firstPreset) {
       setActivePresetId(firstPreset.id);
@@ -197,6 +254,12 @@ export const InteractivePivotStudio: React.FC = () => {
   const handleConfigUpdate = useCallback((newConfig: ViewerConfigUpdate) => {
     setConfig(newConfig);
   }, []);
+
+  const scrollPresets = (direction: 'left' | 'right') => {
+    if (!presetScrollRef.current) return;
+    const offset = direction === 'left' ? -260 : 260;
+    presetScrollRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  };
 
   const rowCount = useMemo(() => {
     if (activeDataset === 'tasks') return state.tasks?.length || 0;
@@ -236,7 +299,7 @@ export const InteractivePivotStudio: React.FC = () => {
                 )}
               </div>
               <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                Columnar slice-and-dice, multi-level pivots, and WebGL charts across ProjectPulse records.
+                Hardware-accelerated WebGL charts, multi-level radial sunbursts, treemaps, and virtual pivot grids.
               </p>
             </div>
           </div>
@@ -333,15 +396,15 @@ export const InteractivePivotStudio: React.FC = () => {
             <div className="p-4 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs text-[var(--color-text-muted)] flex items-start gap-3">
               <Sparkles size={16} className="text-[var(--color-primary-hex)] shrink-0 mt-0.5" />
               <div className="space-y-1 leading-relaxed">
-                <span className="font-bold text-[var(--color-text)]">How to use Perspective Studio:</span>
+                <span className="font-bold text-[var(--color-text)]">How to explore visualizations & pivots:</span>
                 <p>
-                  • <strong>Group By (Rows)</strong>: Drag any column header (e.g. <code className="font-mono text-[var(--color-primary-hex)]">module</code>, <code className="font-mono text-[var(--color-primary-hex)]">assignee</code>) into the Group By box to create hierarchical pivot trees.
+                  • <strong>Presets Gallery</strong>: Select from the rich presets below for instant WebGL Treemaps, Radial Sunbursts, Heatmaps, or Virtual Grids.
                 </p>
                 <p>
-                  • <strong>Split By (Columns)</strong>: Drag categorical fields (e.g. <code className="font-mono text-[var(--color-primary-hex)]">status</code>, <code className="font-mono text-[var(--color-primary-hex)]">priority</code>) into Split By to generate cross-tabulation matrices.
+                  • <strong>Custom Slice-and-Dice</strong>: Drag column pills into <em>Group By</em> for hierarchical branches, or <em>Split By</em> for cross-tabulation columns.
                 </p>
                 <p>
-                  • <strong>Chart Types</strong>: Switch from Datagrid to <em>Y Bar</em>, <em>Heatmap</em>, <em>Treemap</em>, or <em>Sunburst</em> via the plugin selector at the top-left of the viewer.
+                  • <strong>Interactive Charts</strong>: Hover over any slice, tile, or bar to see exact rollups and aggregates computed in real time.
                 </p>
               </div>
             </div>
@@ -349,38 +412,126 @@ export const InteractivePivotStudio: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Preset Buttons Strip */}
-      {availablePresets.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-x py-1">
-          <span className="text-xs font-bold text-[var(--color-text-faint)] uppercase tracking-wider shrink-0 flex items-center gap-1">
-            <SlidersHorizontal size={12} /> Presets:
-          </span>
-          {availablePresets.map(preset => {
+      {/* Beautiful Visual Presets Section */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-[var(--color-text-faint)] uppercase tracking-wider flex items-center gap-1.5">
+              <SlidersHorizontal size={13} className="text-[var(--color-primary-hex)]" />
+              <span>Visual Presets Gallery:</span>
+            </span>
+
+            {/* Quick Visual Type Filter */}
+            <div className="hidden sm:flex items-center gap-1 ml-2 p-0.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-[11px] font-medium">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'charts', label: '📊 WebGL Charts' },
+                { id: 'grids', label: '🗂️ Pivot Grids' },
+              ].map(f => (
+                <button
+                  key={f.id}
+                  onClick={() => setActiveCategoryFilter(f.id)}
+                  className={clsx(
+                    "px-2 py-0.5 rounded-md transition-colors cursor-pointer",
+                    activeCategoryFilter === f.id
+                      ? "bg-[var(--color-surface)] text-[var(--color-primary-hex)] font-bold shadow-2xs"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Carousel Arrows */}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => scrollPresets('left')}
+              className="p-1 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
+              aria-label="Scroll presets left"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              onClick={() => scrollPresets('right')}
+              className="p-1 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
+              aria-label="Scroll presets right"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+
+        {/* Preset Cards Carousel */}
+        <div
+          ref={presetScrollRef}
+          className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar scroll-fade-x py-1 snap-x scroll-smooth"
+        >
+          {filteredPresets.map(preset => {
             const isSelected = activePresetId === preset.id;
+            const Icon = getCategoryIcon(preset.category);
+            const colorClasses = getCategoryColor(preset.category);
+
             return (
               <button
                 key={preset.id}
                 onClick={() => handleSelectPreset(preset)}
                 className={clsx(
-                  "px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-150 active:scale-95 cursor-pointer flex items-center gap-1.5 border",
+                  "min-w-[210px] sm:min-w-[230px] p-3 rounded-2xl border text-left transition-all duration-200 active:scale-98 cursor-pointer flex flex-col justify-between shrink-0 snap-start relative group",
                   isSelected
-                    ? "bg-[var(--color-primary-hex)] text-white border-[var(--color-primary-hex)] shadow-xs font-semibold"
-                    : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] border-[var(--color-divider)]"
+                    ? "bg-[var(--color-surface)] border-[var(--color-primary-hex)] shadow-sm ring-1 ring-[var(--color-primary-hex)]/30"
+                    : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/40 shadow-2xs"
                 )}
                 title={preset.description}
               >
-                <span>{preset.name}</span>
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className={clsx("p-1.5 rounded-xl border flex items-center justify-center", colorClasses)}>
+                      <Icon size={16} />
+                    </div>
+                    <span className={clsx(
+                      "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full border",
+                      isSelected
+                        ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/30"
+                        : "bg-[var(--color-surface-offset)] text-[var(--color-text-muted)] border-[var(--color-divider)]"
+                    )}>
+                      {preset.badge}
+                    </span>
+                  </div>
+
+                  <h4 className={clsx(
+                    "text-xs font-bold tracking-tight line-clamp-1",
+                    isSelected ? "text-[var(--color-text)]" : "text-[var(--color-text)] group-hover:text-[var(--color-primary-hex)]"
+                  )}>
+                    {preset.name}
+                  </h4>
+                  <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5 line-clamp-1">
+                    {preset.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-2.5 pt-2 border-t border-[var(--color-divider)]/60 flex items-center justify-between text-[10px]">
+                  <span className="text-[var(--color-text-faint)] font-mono uppercase">
+                    {preset.config.plugin || 'Chart'}
+                  </span>
+                  {isSelected && (
+                    <span className="flex items-center gap-1 text-[var(--color-primary-hex)] font-bold">
+                      <Check size={12} /> Active
+                    </span>
+                  )}
+                </div>
               </button>
             );
           })}
         </div>
-      )}
+      </div>
 
       {/* Main Perspective Container */}
       <div
         className={clsx(
           "w-full rounded-2xl sm:rounded-3xl border border-[var(--color-divider)] bg-[var(--color-surface)] shadow-lg overflow-hidden relative flex-1 flex flex-col",
-          isFullscreen ? "min-h-0" : "h-[620px] sm:h-[700px]"
+          isFullscreen ? "min-h-0" : "h-[620px] sm:h-[720px]"
         )}
       >
         {/* Loading / Error States */}

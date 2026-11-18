@@ -107,62 +107,63 @@ export function defectsToPerspectiveRows(defects: Defect[] = []): Record<string,
   }));
 }
 
-export type PivotPresetId = 
-  | 'module_status_matrix'
-  | 'release_readiness'
-  | 'resource_allocation'
-  | 'variance_analysis'
-  | 'priority_heatmap';
+export type VisualCategory = 'treemap' | 'sunburst' | 'bar' | 'heatmap' | 'scatter' | 'grid';
 
 export interface PivotPreset {
-  id: PivotPresetId;
+  id: string;
   name: string;
+  subtitle: string;
   description: string;
   dataset: 'tasks' | 'deliveries' | 'defects';
+  category: VisualCategory;
+  badge: string;
   config: ViewerConfigUpdate;
 }
 
 export const PIVOT_PRESETS: PivotPreset[] = [
+  // ─── TASKS DATASET PRESETS ────────────────────────────────────────────────
   {
-    id: 'module_status_matrix',
-    name: 'Module WBS & Status Matrix',
-    description: 'Hierarchical breakdown of tasks grouped by module & module type, split by status with total effort.',
+    id: 'tasks_module_treemap',
+    name: 'Module Scope Treemap',
+    subtitle: 'Interactive Nested Tiles',
+    description: 'Hierarchical WebGL treemap illustrating module weight and task effort distribution.',
     dataset: 'tasks',
+    category: 'treemap',
+    badge: 'WebGL Treemap',
     config: {
-      plugin: 'Datagrid',
-      group_by: ['module', 'moduleType'],
-      split_by: ['status'],
-      columns: ['estDays', 'actDays', 'progress'],
+      plugin: 'Treemap',
+      group_by: ['module', 'name'],
+      columns: ['estDays'],
       aggregates: {
         estDays: 'sum',
-        actDays: 'sum',
-        progress: 'avg',
       },
     },
   },
   {
-    id: 'release_readiness',
-    name: 'Release Readiness Rollup',
-    description: 'Progress and scope distribution grouped across target release versions.',
+    id: 'tasks_architecture_sunburst',
+    name: 'Architecture Sunburst',
+    subtitle: 'Concentric Radial Rings',
+    description: 'Multi-ring radial visualization from Module Type (Server/GUI/Infra) into Module and Status.',
     dataset: 'tasks',
+    category: 'sunburst',
+    badge: 'Radial Sunburst',
     config: {
-      plugin: 'Datagrid',
-      group_by: ['release', 'module'],
-      split_by: ['status'],
-      columns: ['estDays', 'progress', 'id'],
+      plugin: 'Sunburst',
+      group_by: ['moduleType', 'module', 'status'],
+      columns: ['id'],
       aggregates: {
-        estDays: 'sum',
-        progress: 'avg',
         id: 'count',
       },
-      sort: [['release', 'asc']],
     },
   },
   {
-    id: 'resource_allocation',
-    name: 'Resource Workload & Effort (Chart)',
-    description: 'Estimated vs actual days consumed per team member shown as interactive bar charts.',
+    id: 'tasks_resource_workload',
+    name: 'Team Workload & Effort',
+    subtitle: 'Actual vs Estimated Days',
+    description: 'Dual-series comparative bar chart visualizing estimated vs actual days consumed per member.',
     dataset: 'tasks',
+    category: 'bar',
+    badge: 'Dual-Series Bar',
     config: {
       plugin: 'Y Bar',
       group_by: ['assignee'],
@@ -175,31 +176,204 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     },
   },
   {
-    id: 'variance_analysis',
-    name: 'Effort Variance & Slippage',
-    description: 'Modules with highest variance between actual and estimated days.',
+    id: 'tasks_priority_heatmap',
+    name: 'Priority & Risk Heatmap',
+    subtitle: 'Severity / Status Density',
+    description: '2D color-density heatmap highlighting concentrations of critical and high-priority deliverables.',
     dataset: 'tasks',
-    config: {
-      plugin: 'Datagrid',
-      group_by: ['module', 'name'],
-      columns: ['varianceDays', 'actDays', 'estDays', 'progress'],
-      aggregates: {
-        varianceDays: 'sum',
-        actDays: 'sum',
-        estDays: 'sum',
-        progress: 'avg',
-      },
-      sort: [['varianceDays', 'desc']],
-    },
-  },
-  {
-    id: 'priority_heatmap',
-    name: 'Priority vs Status Heatmap',
-    description: 'Cross-tabulation density heatmap showing where critical and high-priority tasks sit.',
-    dataset: 'tasks',
+    category: 'heatmap',
+    badge: '2D Heatmap',
     config: {
       plugin: 'Heatmap',
       group_by: ['priority'],
+      split_by: ['status'],
+      columns: ['id'],
+      aggregates: {
+        id: 'count',
+      },
+    },
+  },
+  {
+    id: 'tasks_effort_scatter',
+    name: 'Effort vs Progress Scatter',
+    subtitle: 'Task Weight vs % Done',
+    description: 'Scatter plot correlating task estimated effort against completion percentage with priority splits.',
+    dataset: 'tasks',
+    category: 'scatter',
+    badge: 'X/Y Scatter',
+    config: {
+      plugin: 'X/Y Scatter',
+      group_by: ['name'],
+      split_by: ['priority'],
+      columns: ['estDays', 'progress'],
+      aggregates: {
+        estDays: 'sum',
+        progress: 'avg',
+      },
+    },
+  },
+  {
+    id: 'tasks_module_matrix',
+    name: 'Hierarchical WBS Grid',
+    subtitle: 'Multi-Level Pivot Tree',
+    description: 'Expandable pivot tree grouped by module & module type, cross-tabulated by status.',
+    dataset: 'tasks',
+    category: 'grid',
+    badge: 'Virtual Grid',
+    config: {
+      plugin: 'Datagrid',
+      group_by: ['module', 'moduleType'],
+      split_by: ['status'],
+      columns: ['estDays', 'actDays', 'progress'],
+      aggregates: {
+        estDays: 'sum',
+        actDays: 'sum',
+        progress: 'avg',
+      },
+    },
+  },
+
+  // ─── DELIVERIES DATASET PRESETS ───────────────────────────────────────────
+  {
+    id: 'deliveries_release_sunburst',
+    name: 'Release Environment Sunburst',
+    subtitle: 'Version → Environment → Status',
+    description: 'Concentric ring breakdown of release versions into deployment environments and delivery stages.',
+    dataset: 'deliveries',
+    category: 'sunburst',
+    badge: 'Radial Sunburst',
+    config: {
+      plugin: 'Sunburst',
+      group_by: ['releaseVersion', 'environment', 'status'],
+      columns: ['id'],
+      aggregates: {
+        id: 'count',
+      },
+    },
+  },
+  {
+    id: 'deliveries_variance_bar',
+    name: 'Lead Time & Variance by Release',
+    subtitle: 'Average Lead Time vs Delay',
+    description: 'Visual bars comparing average lead time and schedule variance across release cycles.',
+    dataset: 'deliveries',
+    category: 'bar',
+    badge: 'Metric Bars',
+    config: {
+      plugin: 'Y Bar',
+      group_by: ['releaseVersion'],
+      columns: ['leadTimeDays', 'variance'],
+      aggregates: {
+        leadTimeDays: 'avg',
+        variance: 'avg',
+      },
+    },
+  },
+  {
+    id: 'deliveries_env_heatmap',
+    name: 'Environment Status Matrix',
+    subtitle: 'Deployments by Stage',
+    description: 'Cross-tabulation density heatmap analyzing delivery distribution across Staging, QA, and Production.',
+    dataset: 'deliveries',
+    category: 'heatmap',
+    badge: '2D Heatmap',
+    config: {
+      plugin: 'Heatmap',
+      group_by: ['environment'],
+      split_by: ['status'],
+      columns: ['id'],
+      aggregates: {
+        id: 'count',
+      },
+    },
+  },
+  {
+    id: 'deliveries_rollup_grid',
+    name: 'Delivery Traceability Grid',
+    subtitle: 'ALM Status & Sign-off Audit',
+    description: 'High-density virtual grid grouping deliveries by target version with sign-off status splits.',
+    dataset: 'deliveries',
+    category: 'grid',
+    badge: 'Virtual Grid',
+    config: {
+      plugin: 'Datagrid',
+      group_by: ['releaseVersion', 'module'],
+      split_by: ['signOffStatus'],
+      columns: ['leadTimeDays', 'variance', 'id'],
+      aggregates: {
+        leadTimeDays: 'avg',
+        variance: 'avg',
+        id: 'count',
+      },
+    },
+  },
+
+  // ─── DEFECTS DATASET PRESETS ──────────────────────────────────────────────
+  {
+    id: 'defects_severity_treemap',
+    name: 'Defect Severity Density',
+    subtitle: 'Severity → Priority Weight',
+    description: 'Nested WebGL treemap illustrating the density of critical defects across priorities and triage states.',
+    dataset: 'defects',
+    category: 'treemap',
+    badge: 'WebGL Treemap',
+    config: {
+      plugin: 'Treemap',
+      group_by: ['severity', 'priority', 'status'],
+      columns: ['id'],
+      aggregates: {
+        id: 'count',
+      },
+    },
+  },
+  {
+    id: 'defects_triage_heatmap',
+    name: 'Defect Triage Heatmap',
+    subtitle: 'Severity vs Resolution State',
+    description: 'Color-density matrix revealing unresolved blockers across defect severities.',
+    dataset: 'defects',
+    category: 'heatmap',
+    badge: '2D Heatmap',
+    config: {
+      plugin: 'Heatmap',
+      group_by: ['severity'],
+      split_by: ['status'],
+      columns: ['id'],
+      aggregates: {
+        id: 'count',
+      },
+    },
+  },
+  {
+    id: 'defects_assignee_bar',
+    name: 'Engineer Defect Load',
+    subtitle: 'Bugs Assigned per Member',
+    description: 'Bar chart mapping open defects allocated to each engineer with severity breakdowns.',
+    dataset: 'defects',
+    category: 'bar',
+    badge: 'Distribution Bar',
+    config: {
+      plugin: 'Y Bar',
+      group_by: ['assignee'],
+      split_by: ['severity'],
+      columns: ['id'],
+      aggregates: {
+        id: 'count',
+      },
+      sort: [['id', 'desc']],
+    },
+  },
+  {
+    id: 'defects_status_grid',
+    name: 'Quality Triage Grid',
+    subtitle: 'Severity & Linked Tasks Pivot',
+    description: 'Comprehensive virtual grid grouping defects by assignee, severity, and resolution progress.',
+    dataset: 'defects',
+    category: 'grid',
+    badge: 'Virtual Grid',
+    config: {
+      plugin: 'Datagrid',
+      group_by: ['severity', 'priority'],
       split_by: ['status'],
       columns: ['id'],
       aggregates: {
