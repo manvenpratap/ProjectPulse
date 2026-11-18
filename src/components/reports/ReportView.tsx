@@ -19,7 +19,8 @@ import {
   ShieldAlert,
   Users,
   Layers,
-  Table2
+  Table2,
+  Maximize2
 } from 'lucide-react';
 import Button from '../shared/Button';
 import PageHeader from '../shared/PageHeader';
@@ -110,10 +111,33 @@ const ReportView: React.FC = () => {
         subtitle={`${state.name || 'Executive Dossier'} • 6 Board Dossiers, Pivot Studio & CXO Briefing`}
         className="print:hidden"
         primaryAction={
-          <Button variant="primary" size="sm" className="h-9 px-3.5 rounded-xl font-bold active:scale-95 shadow-xs flex items-center gap-1.5" onClick={handlePrint}>
-            <Printer size={15} />
-            <span>Print Sheet</span>
-          </Button>
+          reportType === 'pivot' ? (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 px-3 rounded-xl font-bold active:scale-95 shadow-2xs flex items-center gap-1.5"
+                onClick={handlePrint}
+              >
+                <Printer size={15} />
+                <span className="hidden sm:inline">Print</span>
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                className="h-9 px-3.5 rounded-xl font-bold active:scale-95 shadow-xs flex items-center gap-1.5"
+                onClick={() => window.dispatchEvent(new CustomEvent('toggle-pivot-fullscreen'))}
+              >
+                <Maximize2 size={15} />
+                <span>Focus Mode</span>
+              </Button>
+            </div>
+          ) : (
+            <Button variant="primary" size="sm" className="h-9 px-3.5 rounded-xl font-bold active:scale-95 shadow-xs flex items-center gap-1.5" onClick={handlePrint}>
+              <Printer size={15} />
+              <span>Print Sheet</span>
+            </Button>
+          )
         }
       />
 

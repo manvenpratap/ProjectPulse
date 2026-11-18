@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { PerspectiveViewer } from '@perspective-dev/react';
 import type { Table, Client } from '@perspective-dev/client';
 import type { ViewerConfigUpdate } from '@perspective-dev/viewer';
@@ -24,11 +25,8 @@ import {
   Package,
   Bug,
   Info,
-  CheckCircle2,
-  BarChart3,
-  Flame,
-  LayoutGrid,
   Zap,
+  X,
 } from 'lucide-react';
 import Button from '../shared/Button';
 import clsx from 'clsx';
@@ -71,7 +69,34 @@ export const InteractivePivotStudio: React.FC = () => {
     if (viewerEl) {
       viewerEl.setAttribute('theme', pspTheme);
     }
-  }, [pspTheme, table]);
+  }, [pspTheme, table, isFullscreen]);
+
+  // Listen for global toggle-pivot-fullscreen event from PageHeader
+  useEffect(() => {
+    const handleToggle = () => setIsFullscreen(prev => !prev);
+    window.addEventListener('toggle-pivot-fullscreen', handleToggle);
+    return () => window.removeEventListener('toggle-pivot-fullscreen', handleToggle);
+  }, []);
+
+  // Lock background scroll and handle Escape key in Focus Mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+
+    const origOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullscreen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = origOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
 
   // 1. Initialize Perspective WebAssembly Runtime Worker
   useEffect(() => {
@@ -179,13 +204,13 @@ export const InteractivePivotStudio: React.FC = () => {
     return state.defects?.length || 0;
   }, [activeDataset, state.tasks, state.deliveries, state.defects]);
 
-  return (
+  const studioContent = (
     <div
       ref={containerRef}
       className={clsx(
-        "w-full transition-all duration-300 flex flex-col",
+        "w-full transition-all duration-200 flex flex-col",
         isFullscreen
-          ? "fixed inset-0 z-50 bg-[var(--color-bg)] p-4 sm:p-6 overflow-hidden"
+          ? "fixed inset-0 z-[100] bg-[var(--color-bg)] p-4 sm:p-6 overflow-hidden overscroll-contain text-[var(--color-text)]"
           : "space-y-4"
       )}
     >
@@ -204,6 +229,11 @@ export const InteractivePivotStudio: React.FC = () => {
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600">
                   <Zap size={10} className="fill-emerald-500" /> WebAssembly 60 FPS
                 </span>
+                {isFullscreen && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)]">
+                    Focus Mode Active
+                  </span>
+                )}
               </div>
               <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                 Columnar slice-and-dice, multi-level pivots, and WebGL charts across ProjectPulse records.
@@ -212,7 +242,7 @@ export const InteractivePivotStudio: React.FC = () => {
           </div>
         </div>
 
-        {/* Global Dataset Selector & Fullscreen Toggle */}
+        {/* Global Dataset Selector & Focus Mode Button */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Dataset Tabs */}
           <div className="flex p-1 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-xl text-xs font-semibold">
@@ -269,19 +299,25 @@ export const InteractivePivotStudio: React.FC = () => {
             onClick={() => setShowTips(!showTips)}
             className="p-2 rounded-xl text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-2)] border border-transparent hover:border-[var(--color-divider)] transition-colors cursor-pointer"
             title="Toggle user guide tips"
+            aria-label="Toggle user guide tips"
           >
             <Info size={16} />
           </button>
 
-          <Button
-            variant="ghost"
-            size="sm"
+          {/* Prominent Focus Mode Button */}
+          <button
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="h-8 px-2.5 rounded-xl border border-[var(--color-divider)] text-xs flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className={clsx(
+              "h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-150 active:scale-95 cursor-pointer shadow-xs border",
+              isFullscreen
+                ? "bg-[var(--color-primary-hex)] text-white border-[var(--color-primary-hex)] shadow-sm"
+                : "bg-[var(--color-surface)] hover:bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] border-[var(--color-primary-hex)]/40 hover:border-[var(--color-primary-hex)]"
+            )}
+            title={isFullscreen ? "Exit full-screen focus mode (Esc)" : "Expand to full-screen focus mode (Esc to exit)"}
           >
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            <span className="hidden sm:inline">{isFullscreen ? 'Exit Focus' : 'Focus Mode'}</span>
-          </Button>
+            {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            <span>{isFullscreen ? 'Exit Focus Mode' : 'Focus Mode'}</span>
+          </button>
         </div>
       </div>
 
@@ -401,6 +437,10 @@ export const InteractivePivotStudio: React.FC = () => {
       </div>
     </div>
   );
+
+  return isFullscreen && typeof document !== 'undefined'
+    ? createPortal(studioContent, document.body)
+    : studioContent;
 };
 
 export default InteractivePivotStudio;
