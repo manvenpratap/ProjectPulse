@@ -75,7 +75,7 @@ def test_interactive_pivot_studio_component():
     with open(studio_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    assert "PerspectiveViewer" in content, "PerspectiveViewer not used"
+    assert "perspective-viewer" in content, "perspective-viewer custom element not used"
     assert "activeDataset" in content, "Dataset selector state missing"
     assert "createPortal" in content, "createPortal missing for full-viewport Focus Mode"
     assert "tasksToPerspectiveRows" in content, "Task rows transformer missing"

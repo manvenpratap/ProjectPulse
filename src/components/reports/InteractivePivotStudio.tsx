@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { PerspectiveViewer } from '@perspective-dev/react';
 import type { Table, Client } from '@perspective-dev/client';
 import type { ViewerConfigUpdate } from '@perspective-dev/viewer';
 import { useProject } from '../../store/ProjectContext';
@@ -81,7 +80,6 @@ export const InteractivePivotStudio: React.FC = () => {
   const { state } = useProject();
   const [activeDataset, setActiveDataset] = useState<DatasetType>('tasks');
   const [activePresetId, setActivePresetId] = useState<string>('tasks_module_treemap');
-  const [config, setConfig] = useState<ViewerConfigUpdate>(() => PIVOT_PRESETS[0].config);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   
   const [worker, setWorker] = useState<Client | null>(null);
@@ -92,7 +90,12 @@ export const InteractivePivotStudio: React.FC = () => {
   const [showTips, setShowTips] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<any>(null);
   const presetScrollRef = useRef<HTMLDivElement>(null);
+
+  // Track active preset ref to avoid stale closures during table mount
+  const activePresetRef = useRef<PivotPreset>(PIVOT_PRESETS[0]);
+  activePresetRef.current = PIVOT_PRESETS.find(p => p.id === activePresetId) || PIVOT_PRESETS[0];
 
   // Determine dark or light theme for Perspective based on active ProjectPulse theme
   const activeThemeDef = useMemo(() => {
@@ -109,12 +112,21 @@ export const InteractivePivotStudio: React.FC = () => {
 
   // Synchronize viewer theme attribute
   useEffect(() => {
-    if (!containerRef.current) return;
-    const viewerEl = containerRef.current.querySelector('perspective-viewer');
-    if (viewerEl) {
-      viewerEl.setAttribute('theme', pspTheme);
-    }
-  }, [pspTheme, table, isFullscreen]);
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    viewer.setAttribute('theme', pspTheme);
+    viewer.restyle?.();
+  }, [pspTheme]);
+
+  // Handle resize notification when fullscreen mode is toggled
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    const timer = setTimeout(() => {
+      viewer.notifyResize?.();
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [isFullscreen]);
 
   // Listen for global toggle-pivot-fullscreen event from PageHeader
   useEffect(() => {
@@ -217,6 +229,35 @@ export const InteractivePivotStudio: React.FC = () => {
     };
   }, [worker, activeDataset, state.tasks, state.deliveries, state.defects]);
 
+  // 3. Mount table into perspective-viewer and restore the active preset
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !table) return;
+
+    let isCancelled = false;
+
+    const mountTable = async () => {
+      try {
+        await viewer.load(table);
+        if (isCancelled) return;
+        const currentPreset = activePresetRef.current;
+        if (currentPreset?.config) {
+          await viewer.restore(currentPreset.config);
+        }
+        viewer.setAttribute('theme', pspTheme);
+        viewer.notifyResize?.();
+      } catch (err) {
+        console.error('Failed to load table in Perspective viewer:', err);
+      }
+    };
+
+    mountTable();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [table, pspTheme]);
+
   // Filter presets matching current dataset and visual category filter
   const datasetPresets = useMemo(() => {
     return PIVOT_PRESETS.filter(p => p.dataset === activeDataset);
@@ -233,9 +274,17 @@ export const InteractivePivotStudio: React.FC = () => {
     return datasetPresets.filter(p => p.category === activeCategoryFilter);
   }, [datasetPresets, activeCategoryFilter]);
 
-  const handleSelectPreset = useCallback((preset: PivotPreset) => {
+  const handleSelectPreset = useCallback(async (preset: PivotPreset) => {
     setActivePresetId(preset.id);
-    setConfig({ ...preset.config });
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+
+    try {
+      await viewer.restore(preset.config);
+      viewer.notifyResize?.();
+    } catch (err) {
+      console.error('Failed to restore preset config:', err);
+    }
   }, []);
 
   const handleDatasetChange = useCallback((newDataset: DatasetType) => {
@@ -244,15 +293,7 @@ export const InteractivePivotStudio: React.FC = () => {
     const firstPreset = PIVOT_PRESETS.find(p => p.dataset === newDataset);
     if (firstPreset) {
       setActivePresetId(firstPreset.id);
-      setConfig({ ...firstPreset.config });
-    } else {
-      setActivePresetId('custom');
-      setConfig({ plugin: 'Datagrid' });
     }
-  }, []);
-
-  const handleConfigUpdate = useCallback((newConfig: ViewerConfigUpdate) => {
-    setConfig(newConfig);
   }, []);
 
   const scrollPresets = (direction: 'left' | 'right') => {
@@ -571,19 +612,15 @@ export const InteractivePivotStudio: React.FC = () => {
 
         {/* Perspective Viewer Web Component */}
         <div className="w-full h-full relative p-1 sm:p-2">
-          {table && (
-            <PerspectiveViewer
-              client={table}
-              config={config}
-              onConfigUpdate={handleConfigUpdate}
-              className="w-full h-full rounded-xl overflow-hidden"
-              style={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-              }}
-            />
-          )}
+          <perspective-viewer
+            ref={viewerRef}
+            className="w-full h-full rounded-xl overflow-hidden"
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+            }}
+          />
         </div>
       </div>
     </div>

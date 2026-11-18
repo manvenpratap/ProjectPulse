@@ -133,10 +133,14 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     config: {
       plugin: 'Treemap',
       group_by: ['module', 'name'],
-      columns: ['estDays'],
+      split_by: [],
+      columns: ['estDays', 'progress'],
       aggregates: {
         estDays: 'sum',
+        progress: 'avg',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -150,10 +154,14 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     config: {
       plugin: 'Sunburst',
       group_by: ['moduleType', 'module', 'status'],
-      columns: ['id'],
+      split_by: [],
+      columns: ['estDays', 'progress'],
       aggregates: {
-        id: 'count',
+        estDays: 'sum',
+        progress: 'avg',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -167,12 +175,14 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     config: {
       plugin: 'Y Bar',
       group_by: ['assignee'],
+      split_by: [],
       columns: ['actDays', 'estDays'],
       aggregates: {
         actDays: 'sum',
         estDays: 'sum',
       },
       sort: [['actDays', 'desc']],
+      filter: [],
     },
   },
   {
@@ -191,6 +201,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
       aggregates: {
         id: 'count',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -210,6 +222,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
         estDays: 'sum',
         progress: 'avg',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -230,6 +244,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
         actDays: 'sum',
         progress: 'avg',
       },
+      filter: [],
+      sort: [],
     },
   },
 
@@ -245,10 +261,13 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     config: {
       plugin: 'Sunburst',
       group_by: ['releaseVersion', 'environment', 'status'],
-      columns: ['id'],
+      split_by: [],
+      columns: ['leadTimeDays'],
       aggregates: {
-        id: 'count',
+        leadTimeDays: 'sum',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -262,11 +281,14 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     config: {
       plugin: 'Y Bar',
       group_by: ['releaseVersion'],
+      split_by: [],
       columns: ['leadTimeDays', 'variance'],
       aggregates: {
         leadTimeDays: 'avg',
         variance: 'avg',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -285,6 +307,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
       aggregates: {
         id: 'count',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -305,6 +329,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
         variance: 'avg',
         id: 'count',
       },
+      filter: [],
+      sort: [],
     },
   },
 
@@ -319,11 +345,14 @@ export const PIVOT_PRESETS: PivotPreset[] = [
     badge: 'WebGL Treemap',
     config: {
       plugin: 'Treemap',
-      group_by: ['severity', 'priority', 'status'],
+      group_by: ['severity', 'status'],
+      split_by: [],
       columns: ['id'],
       aggregates: {
         id: 'count',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -342,6 +371,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
       aggregates: {
         id: 'count',
       },
+      filter: [],
+      sort: [],
     },
   },
   {
@@ -361,6 +392,7 @@ export const PIVOT_PRESETS: PivotPreset[] = [
         id: 'count',
       },
       sort: [['id', 'desc']],
+      filter: [],
     },
   },
   {
@@ -379,6 +411,8 @@ export const PIVOT_PRESETS: PivotPreset[] = [
       aggregates: {
         id: 'count',
       },
+      filter: [],
+      sort: [],
     },
   },
 ];
