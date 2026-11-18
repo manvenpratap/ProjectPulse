@@ -1,16 +1,16 @@
 # Graph Report - ProjectPulse 2.0  (2026-11-18)
 
 ## Corpus Check
-- 298 files · ~1,235,402 words
+- 301 files · ~1,237,455 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4499 nodes · 19676 edges · 330 communities (291 shown, 39 thin omitted)
+- 4511 nodes · 19704 edges · 315 communities (273 shown, 42 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 136 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `59d824fd`
+- Built from commit: `63d06604`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -100,8 +100,8 @@
 - [[_COMMUNITY_Community 82|Community 82]]
 - [[_COMMUNITY_Community 83|Community 83]]
 - [[_COMMUNITY_Community 84|Community 84]]
+- [[_COMMUNITY_Community 85|Community 85]]
 - [[_COMMUNITY_Community 86|Community 86]]
-- [[_COMMUNITY_Community 87|Community 87]]
 - [[_COMMUNITY_Community 88|Community 88]]
 - [[_COMMUNITY_Community 89|Community 89]]
 - [[_COMMUNITY_Community 90|Community 90]]
@@ -160,7 +160,6 @@
 - [[_COMMUNITY_Community 143|Community 143]]
 - [[_COMMUNITY_Community 144|Community 144]]
 - [[_COMMUNITY_Community 145|Community 145]]
-- [[_COMMUNITY_Community 146|Community 146]]
 - [[_COMMUNITY_Community 147|Community 147]]
 - [[_COMMUNITY_Community 148|Community 148]]
 - [[_COMMUNITY_Community 149|Community 149]]
@@ -202,7 +201,6 @@
 - [[_COMMUNITY_Community 185|Community 185]]
 - [[_COMMUNITY_Community 186|Community 186]]
 - [[_COMMUNITY_Community 187|Community 187]]
-- [[_COMMUNITY_Community 188|Community 188]]
 - [[_COMMUNITY_Community 189|Community 189]]
 - [[_COMMUNITY_Community 190|Community 190]]
 - [[_COMMUNITY_Community 191|Community 191]]
@@ -215,6 +213,7 @@
 - [[_COMMUNITY_Community 198|Community 198]]
 - [[_COMMUNITY_Community 199|Community 199]]
 - [[_COMMUNITY_Community 200|Community 200]]
+- [[_COMMUNITY_Community 201|Community 201]]
 - [[_COMMUNITY_Community 202|Community 202]]
 - [[_COMMUNITY_Community 203|Community 203]]
 - [[_COMMUNITY_Community 204|Community 204]]
@@ -222,27 +221,11 @@
 - [[_COMMUNITY_Community 206|Community 206]]
 - [[_COMMUNITY_Community 207|Community 207]]
 - [[_COMMUNITY_Community 208|Community 208]]
-- [[_COMMUNITY_Community 209|Community 209]]
-- [[_COMMUNITY_Community 210|Community 210]]
-- [[_COMMUNITY_Community 211|Community 211]]
-- [[_COMMUNITY_Community 212|Community 212]]
-- [[_COMMUNITY_Community 213|Community 213]]
-- [[_COMMUNITY_Community 214|Community 214]]
-- [[_COMMUNITY_Community 215|Community 215]]
-- [[_COMMUNITY_Community 216|Community 216]]
-- [[_COMMUNITY_Community 217|Community 217]]
-- [[_COMMUNITY_Community 218|Community 218]]
-- [[_COMMUNITY_Community 219|Community 219]]
-- [[_COMMUNITY_Community 220|Community 220]]
-- [[_COMMUNITY_Community 221|Community 221]]
-- [[_COMMUNITY_Community 222|Community 222]]
-- [[_COMMUNITY_Community 223|Community 223]]
-- [[_COMMUNITY_Community 224|Community 224]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `defineProperty()` - 151 edges
 2. `defineProperty()` - 151 edges
-3. `useProject()` - 104 edges
+3. `useProject()` - 106 edges
 4. `getOwnPropertyDescriptor()` - 98 edges
 5. `getOwnPropertyDescriptor()` - 91 edges
 6. `e$()` - 85 edges
@@ -252,6 +235,8 @@
 10. `ve()` - 56 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Xz()` --calls--> `S()`  [INFERRED]
+  android/app/src/main/assets/public/assets/index-CsiNbs1t.js → src/services/excelService.ts
 - `Jz()` --calls--> `S()`  [INFERRED]
   android/app/src/main/assets/public/assets/index-CsiNbs1t.js → src/services/excelService.ts
 - `p$()` --calls--> `S()`  [INFERRED]
@@ -260,566 +245,544 @@
   android/app/src/main/assets/public/assets/index-CsiNbs1t.js → src/services/excelService.ts
 - `k$()` --calls--> `S()`  [INFERRED]
   android/app/src/main/assets/public/assets/index-CsiNbs1t.js → src/services/excelService.ts
-- `qp` --calls--> `S()`  [INFERRED]
-  android/app/src/main/assets/public/assets/index-CsiNbs1t.js → src/services/excelService.ts
 
-## Communities (330 total, 39 thin omitted)
+## Communities (315 total, 42 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
-Nodes (284): _7, a2, a5, AB(), abe(), addAngleAxis(), addRadiusAxis(), ai (+276 more)
+Nodes (283): _7, a2, a5, aae(), AB(), abe(), addAngleAxis(), addRadiusAxis() (+275 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.03
-Nodes (128): _2, a0e(), A6(), aB, AK(), ame(), Bd, bh (+120 more)
+Cohesion: 0.04
+Nodes (92): ComplexityFilter, computeScreenSuggestions(), FEAT_STOP_WORDS, featTokenise(), FeaturePreset, STANDARD_CATEGORIES, ViewMode, formatLibraryName() (+84 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.04
-Nodes (77): ComplexityFilter, computeScreenSuggestions(), FEAT_STOP_WORDS, featTokenise(), FeaturePreset, STANDARD_CATEGORIES, ViewMode, formatLibraryName() (+69 more)
+Cohesion: 0.05
+Nodes (68): ColFilter, DOMAIN_META, DOMAIN_STARTERS, DomainTab, FieldArchitect(), LOCKED_KEYS, UndoSnapshot, SEVERITY_COLORS (+60 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.05
-Nodes (87): _$(), $5(), a(), a7(), AE(), age(), An(), ane() (+79 more)
+Cohesion: 0.03
+Nodes (82): _2, a5(), axe(), Bae(), bh, co, Cte(), cU (+74 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.05
-Nodes (58): AIPulseAnalysis(), PulseScanState, BurndownChart(), DashboardView(), SEVERITY_COLORS, STATUS_COLORS, VALID_DASH_TABS, MatrixViewMode (+50 more)
+Cohesion: 0.03
+Nodes (81): _1, aoe(), Are(), $B(), bde(), brighter(), Bw, cD() (+73 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.05
-Nodes (72): aue(), ax(), Az(), Bb(), bi(), c5(), cn(), cx (+64 more)
+Nodes (78): _5(), _9(), ave(), b9(), bC(), Bn(), bve(), bx() (+70 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.08
-Nodes (57): blendColors(), buildDeliveriesSheet(), buildDeliveriesWorkbook(), buildExecutiveDashboardSheet(), buildFeatureMatrixWorkbook(), buildFeatureRolloutsSheet(), buildFeatureScreenTraceabilitySheet(), buildUnifiedTasksSheet() (+49 more)
+Cohesion: 0.05
+Nodes (61): AccessDenied(), AccessDeniedProps, AccessManagerModal(), AccessManagerModalProps, getRoleTheme(), LoginView(), getAllNavItems(), getHubForView() (+53 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.05
-Nodes (47): ColFilter, DOMAIN_META, DOMAIN_STARTERS, DomainTab, FieldArchitect(), LOCKED_KEYS, UndoSnapshot, ConnectivityState (+39 more)
+Cohesion: 0.03
+Nodes (79): _0, A0(), a0e(), addRadiusAxis(), AK(), Ale(), ape(), As() (+71 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.07
-Nodes (47): AccessDenied(), AccessDeniedProps, AccessManagerModal(), AccessManagerModalProps, getRoleTheme(), LoginView(), getAllNavItems(), getHubForView() (+39 more)
+Cohesion: 0.03
+Nodes (79): A1, Aee(), bpe(), cancel(), cl, Ct(), cW, d2 (+71 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.04
-Nodes (57): addRadiusAxis(), Aee(), Are(), Cae(), cM, cq(), dce(), dM (+49 more)
+Cohesion: 0.03
+Nodes (79): A6(), aB, addAngleAxis(), ame(), B0e(), b5, ble(), Bse (+71 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.07
-Nodes (46): FunctionalMatrix(), ReleaseRoadmap(), createInitialModule(), LAYER_CONFIG, PRESET_BLUEPRINTS, ScaffolderStep, ScaffolderView(), ScaffoldModule (+38 more)
+Cohesion: 0.05
+Nodes (73): ac(), ai(), aue(), ax(), Az(), Bb(), bi(), c5() (+65 more)
+
+### Community 11 - "Community 11"
+Cohesion: 0.06
+Nodes (70): aae(), aJ(), aq(), b7(), bJ(), bme(), Bp, c7() (+62 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.06
-Nodes (52): aa, B0(), bxe(), C0e(), cfe(), cV, Dhe(), eC() (+44 more)
+Cohesion: 0.08
+Nodes (54): DashboardView(), COLORS, ReportType, ReportView(), VALID_REPORT_TABS, blendColors(), buildDeliveriesSheet(), buildDeliveriesWorkbook() (+46 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.05
-Nodes (46): $0e(), Bse(), c2(), cD, clamp(), Dd(), dJ(), E2() (+38 more)
+Nodes (58): AA(), Ade(), An(), aZ(), _B(), ba, BI(), cE() (+50 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.1
-Nodes (49): _0e(), $8(), aD(), an(), ba, Ca(), da, defineProperty() (+41 more)
-
-### Community 15 - "Community 15"
-Cohesion: 0.04
-Nodes (49): _0, _1, a2(), ahe(), ape(), b5, eoe(), fl (+41 more)
+Cohesion: 0.05
+Nodes (60): A0(), al(), bC(), BJ(), c9(), Cr(), D1(), d7() (+52 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.07
-Nodes (48): AA(), aZ(), _B(), bp(), cG(), cU, da, dK() (+40 more)
+Cohesion: 0.05
+Nodes (48): ALL_ALM_STATUSES, ALL_DEL_STATUSES, ALM_ST_MAP, AutofitStrategy, DEL_ST_MAP, DeliveryModalProps, DeliveryPreset, HeatmapPerspective (+40 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.06
-Nodes (44): ALL_ALM_STATUSES, ALL_DEL_STATUSES, ALM_ST_MAP, AutofitStrategy, DEL_ST_MAP, DeliveryModal(), DeliveryModalProps, DeliveryPreset (+36 more)
+Cohesion: 0.09
+Nodes (52): Aee(), bee(), cee(), cte(), dee(), defineProperty(), _ee(), eee() (+44 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.06
-Nodes (42): A0(), aD(), aH, al(), bC(), BJ(), Cr(), D1() (+34 more)
+Cohesion: 0.05
+Nodes (42): aa, aH, cK, concat(), cpe(), d5(), dE(), Dhe() (+34 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.04
-Nodes (47): addAngleAxis(), aM(), Bae(), bq(), Bse, co, darker(), deref() (+39 more)
+Cohesion: 0.06
+Nodes (24): aU, cB(), cM(), dB(), dM(), fM(), fY, gB (+16 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.06
-Nodes (45): ase(), bE(), c$(), clamp(), cp(), cse(), displayable(), dse() (+37 more)
+Cohesion: 0.1
+Nodes (45): C0e(), Ca(), cfe(), cV, cx, e0e(), eJ(), eo (+37 more)
 
 ### Community 21 - "Community 21"
-Cohesion: 0.08
-Nodes (46): applyPatches(), aT(), aV, aW(), b2(), Bf(), bM, BS (+38 more)
+Cohesion: 0.12
+Nodes (12): $, A, D(), G(), I(), j, K(), M (+4 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.04
-Nodes (44): A1, brighter(), cme(), Dve, e7, Ef(), Ei(), fU (+36 more)
+Cohesion: 0.09
+Nodes (41): _0e(), $8(), an(), ba, da, fT(), getOwnPropertyDescriptor(), hD() (+33 more)
 
 ### Community 23 - "Community 23"
 Cohesion: 0.06
-Nodes (3): dW(), i5, oW()
+Nodes (36): afe(), cW, d2(), displayable(), Dt, dU, e0(), F$() (+28 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.06
-Nodes (28): Ase(), bK(), Fce(), fpe(), fs(), gi(), hC, hpe() (+20 more)
+Cohesion: 0.09
+Nodes (37): FunctionalMatrix(), ReleaseRoadmap(), createInitialModule(), LAYER_CONFIG, PRESET_BLUEPRINTS, ScaffolderStep, ScaffolderView(), ScaffoldModule (+29 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.06
-Nodes (37): afe(), cW, cx(), displayable(), Dt, dU, e0(), gC() (+29 more)
+Cohesion: 0.08
+Nodes (37): DARK_MAP, FilterCategory, LIGHT_MAP, ThemeDef, ThemeFlyout(), ThemeFlyoutProps, THEMES, DatasetType (+29 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.09
-Nodes (43): cee(), cte(), dee(), defineProperty(), eee(), eJ, F$(), fee() (+35 more)
+Cohesion: 0.1
+Nodes (39): aH, bE(), bH, bne(), BS(), createDraft(), cV, cY (+31 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.06
-Nodes (36): _6, b6(), bD(), dY, f5(), fhe, fW(), fx (+28 more)
+Cohesion: 0.08
+Nodes (3): cM, kY(), mD()
 
 ### Community 28 - "Community 28"
-Cohesion: 0.08
-Nodes (24): aU, cB(), cM(), dB(), dM(), fM(), gB, In() (+16 more)
+Cohesion: 0.07
+Nodes (38): aie(), AP(), bie(), br(), Cf(), cie(), die(), eie() (+30 more)
 
 ### Community 29 - "Community 29"
-Cohesion: 0.11
-Nodes (40): _9(), ave(), b9(), bC(), Bn(), bve(), bx(), ege() (+32 more)
-
-### Community 30 - "Community 30"
-Cohesion: 0.13
-Nodes (34): a7(), bz(), Cve(), cZ(), d(), du(), e$(), F() (+26 more)
-
-### Community 31 - "Community 31"
 Cohesion: 0.07
 Nodes (36): ale(), aR(), boe(), Br, cle(), Df(), dle(), Doe() (+28 more)
 
+### Community 30 - "Community 30"
+Cohesion: 0.09
+Nodes (30): aie(), Ate(), eV, eW, fH, fo, getPrototypeOf(), gie() (+22 more)
+
+### Community 31 - "Community 31"
+Cohesion: 0.08
+Nodes (20): cq, f7(), fs(), h$(), jq, kq, mM(), nq (+12 more)
+
 ### Community 32 - "Community 32"
-Cohesion: 0.14
-Nodes (11): $, A, D(), G(), I(), K(), M, V() (+3 more)
+Cohesion: 0.09
+Nodes (12): aK(), bG(), iU, jD(), mne(), nD, notify(), ny() (+4 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.14
-Nodes (12): AG(), c2, cE(), Dae(), h5(), lE, Mae(), Nde (+4 more)
+Cohesion: 0.13
+Nodes (19): _9(), AJ(), bx(), cO(), Cp(), Ct(), go(), Ine() (+11 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.08
-Nodes (28): aH, bO(), cK, concat(), cpe(), eE(), ehe(), Fa() (+20 more)
+Cohesion: 0.07
+Nodes (28): aU, c9(), cre(), dre(), Dt, e9(), Ere(), Fre() (+20 more)
 
 ### Community 35 - "Community 35"
-Cohesion: 0.12
-Nodes (18): _9(), AJ(), bW(), bx(), Cp(), Ct(), dH, Ine() (+10 more)
+Cohesion: 0.08
+Nodes (24): AIPulseAnalysis(), PulseScanState, COCKPIT_EASE, DetailCardType, OverviewView(), CATEGORY_PALETTE, IMPACT_ROWS, PIPELINE_STAGES (+16 more)
 
 ### Community 36 - "Community 36"
 Cohesion: 0.12
 Nodes (5): IONFILEDirectoryManager, IONFILEFileManager, IONFILEDirectoryType, IONFILEManager, Keys
 
 ### Community 37 - "Community 37"
-Cohesion: 0.09
-Nodes (22): getMergedFieldGuide(), GLOBAL_SHORTCUTS, ShortcutItem, STANDARD_FIELD_GUIDE, StandardFieldItem, VIEW_HELP_DATA, ViewHelpItem, useMediaQuery() (+14 more)
+Cohesion: 0.13
+Nodes (4): gY, li(), oY, subscribe()
 
 ### Community 38 - "Community 38"
-Cohesion: 0.09
-Nodes (30): aie(), AP(), bie(), br(), cie(), die(), eie(), EP() (+22 more)
+Cohesion: 0.16
+Nodes (18): AG(), c$(), c2, Cc(), cE(), Dae(), eA(), h5() (+10 more)
 
 ### Community 39 - "Community 39"
-Cohesion: 0.12
-Nodes (26): bH, cV, cY, dV, fC(), fH, getPrototypeOf(), go() (+18 more)
+Cohesion: 0.17
+Nodes (30): bz(), cZ(), d(), du(), e$(), F(), fs(), g() (+22 more)
 
-### Community 41 - "Community 41"
-Cohesion: 0.11
-Nodes (4): gs(), px, s5, xx
+### Community 40 - "Community 40"
+Cohesion: 0.09
+Nodes (29): _7(), b2(), Bd, cee(), dH, F7(), FK(), G0() (+21 more)
+
+### Community 42 - "Community 42"
+Cohesion: 0.1
+Nodes (3): notify(), qw, xx
 
 ### Community 43 - "Community 43"
-Cohesion: 0.14
-Nodes (4): fY(), lD, li(), oY
+Cohesion: 0.15
+Nodes (26): $5(), age(), bge(), dbe(), gbe(), _ge(), gge(), jge() (+18 more)
 
 ### Community 44 - "Community 44"
-Cohesion: 0.11
-Nodes (26): DARK_MAP, FilterCategory, LIGHT_MAP, ThemeDef, ThemeFlyout(), ThemeFlyoutProps, THEMES, computePreviewMetrics() (+18 more)
+Cohesion: 0.08
+Nodes (26): ave(), b7(), cC, dxe(), fxe(), Ghe(), gxe(), hme() (+18 more)
 
-### Community 45 - "Community 45"
-Cohesion: 0.12
-Nodes (7): a9(), Ac(), g$(), hG, o2(), sK, yD()
+### Community 46 - "Community 46"
+Cohesion: 0.08
+Nodes (23): As(), b2(), c6(), d6(), e6, ey(), gD(), gY() (+15 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.1
-Nodes (3): bG(), notify(), ny()
+Cohesion: 0.09
+Nodes (21): a2(), $ae(), ci(), dx, eU, fx, Gf(), iG (+13 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.08
-Nodes (26): As(), b2(), c6(), d6(), e6, ey(), gD(), gfe() (+18 more)
-
-### Community 49 - "Community 49"
-Cohesion: 0.12
-Nodes (26): aJ(), b6(), b7(), bJ(), Bp, cJ(), fV, gJ() (+18 more)
-
-### Community 50 - "Community 50"
-Cohesion: 0.1
-Nodes (23): d7(), dn(), eo, eq, eX(), gV, h2, j9() (+15 more)
+Cohesion: 0.09
+Nodes (24): _6(), b6(), c6, cY, e6, Fr(), g6(), Gfe() (+16 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.08
-Nodes (23): aX, c9(), Ch(), dfe(), fV, HJ(), hZ(), ive() (+15 more)
-
-### Community 52 - "Community 52"
-Cohesion: 0.17
-Nodes (25): _0(), gt(), h7(), hq, Hr(), k$(), kq, nC() (+17 more)
-
-### Community 54 - "Community 54"
-Cohesion: 0.14
-Nodes (23): aie(), aW(), cO(), DC, deleteProperty(), get(), has(), ime() (+15 more)
-
-### Community 55 - "Community 55"
-Cohesion: 0.09
-Nodes (23): ao(), D$(), e$(), e0e(), Exe(), FJ(), Ghe(), gn() (+15 more)
-
-### Community 56 - "Community 56"
-Cohesion: 0.09
-Nodes (23): ble(), Bpe(), c$(), copy(), cpe(), dpe(), gr(), Ji() (+15 more)
-
-### Community 57 - "Community 57"
-Cohesion: 0.09
-Nodes (23): Ade(), aG, AM, bB(), cse(), dE(), dse(), eB() (+15 more)
-
-### Community 58 - "Community 58"
-Cohesion: 0.09
-Nodes (4): cancel(), dD, Yw(), zw()
-
-### Community 59 - "Community 59"
 Cohesion: 0.1
-Nodes (4): dG, sn(), vG(), XR()
+Nodes (23): ase(), bE(), clamp(), cp(), displayable(), E0, f2(), formatHsl() (+15 more)
 
-### Community 61 - "Community 61"
-Cohesion: 0.11
-Nodes (22): 🏛️ 1. System Architecture, 🔄 2. Governance & Delivery Workflow, 🔄 2. Project Governance & Delivery Workflow, ⚡ 3. Bi-directional Excel Sync Sequence, ⚡ 3. ExcelJS Sync & Native Share Sequence, 🌊 4. Project Data Flow Pipeline, 🌊 4. Reactive Data Flow Pipeline, ⏱️ 5. Entity & Gate Lifecycle State Machine (+14 more)
-
-### Community 62 - "Community 62"
+### Community 53 - "Community 53"
 Cohesion: 0.09
 Nodes (22): CocoaPods, code:swift (dependencies: [), code:ruby (pod 'IONFilesystemLib', '~> ${version to use}'), code:swift (// declare the type alias if you need both file and director), code:swift (import Combine), code:swift (enum IONFILEDirectoryManagerError: Error {), Contributing, Error Handling (+14 more)
 
-### Community 63 - "Community 63"
+### Community 54 - "Community 54"
+Cohesion: 0.11
+Nodes (22): 🏛️ 1. System Architecture, 🔄 2. Governance & Delivery Workflow, 🔄 2. Project Governance & Delivery Workflow, ⚡ 3. Bi-directional Excel Sync Sequence, ⚡ 3. ExcelJS Sync & Native Share Sequence, 🌊 4. Project Data Flow Pipeline, 🌊 4. Reactive Data Flow Pipeline, ⏱️ 5. Entity & Gate Lifecycle State Machine (+14 more)
+
+### Community 55 - "Community 55"
 Cohesion: 0.16
 Nodes (12): _ACResourceInitProtocol, AppKit.NSColor, AppKit.NSImage, ColorResource, ImageResource, ResourceBundleClass, SwiftUI.Color, SwiftUI.Image (+4 more)
 
-### Community 64 - "Community 64"
-Cohesion: 0.22
-Nodes (22): _7(), d1(), deleteProperty(), dH, G0(), get(), h0(), hee() (+14 more)
+### Community 57 - "Community 57"
+Cohesion: 0.16
+Nodes (22): applyPatches(), BS, createDraft(), D8(), dc, dee(), finishDraft(), K2() (+14 more)
 
-### Community 65 - "Community 65"
+### Community 58 - "Community 58"
+Cohesion: 0.18
+Nodes (22): ahe(), d1(), deleteProperty(), fee(), get(), has(), hee(), iee() (+14 more)
+
+### Community 59 - "Community 59"
+Cohesion: 0.11
+Nodes (22): aD(), B0(), Bre(), bxe(), eV, Hfe(), hT(), kxe() (+14 more)
+
+### Community 60 - "Community 60"
 Cohesion: 0.1
 Nodes (18): FEAT_PALETTE, FeatureSwimlaneChart(), FeatureSwimlaneChartProps, HitArea, LaneGroup, RELEASE_STATUS_COLORS, SwimlaneCategoryTrackProps, SwimlaneRow (+10 more)
 
-### Community 66 - "Community 66"
+### Community 61 - "Community 61"
+Cohesion: 0.14
+Nodes (13): dH, e9(), F9(), l5(), l9, lD(), n5, o9() (+5 more)
+
+### Community 62 - "Community 62"
 Cohesion: 0.1
-Nodes (10): FileManager, MockFileManager, MockFileManagerError, copyFileError, createDirectoryError, deleteDirectoryError, deleteFileError, itemAttributesError (+2 more)
+Nodes (3): sn(), vG(), yY
 
-### Community 67 - "Community 67"
+### Community 63 - "Community 63"
 Cohesion: 0.11
-Nodes (20): ai(), fC(), gue(), Is(), jr(), ll(), nae(), Nl() (+12 more)
+Nodes (21): afe(), aY(), Dfe(), gK(), ife(), Kue, lfe(), Mfe() (+13 more)
 
-### Community 68 - "Community 68"
+### Community 64 - "Community 64"
 Cohesion: 0.1
 Nodes (20): 1.0.0, 1.0.1, 1.1.0, [1.1.1](https://github.com/ionic-team/ion-ios-filesystem/compare/1.1.0...1.1.1) (2026-02-13), [1.1.2](https://github.com/ionic-team/ion-ios-filesystem/compare/1.1.1...1.1.2) (2026-03-10), [1.1.3](https://github.com/ionic-team/ion-ios-filesystem/compare/1.1.2...1.1.3) (2026-09-07), [1.1.4](https://github.com/ionic-team/ion-ios-filesystem/compare/1.1.3...1.1.4) (2026-09-08), [2.0.0](https://github.com/ionic-team/ion-ios-filesystem/compare/1.1.4...2.0.0) (2026-09-16) (+12 more)
 
-### Community 70 - "Community 70"
-Cohesion: 0.18
-Nodes (20): Ate(), eV, eW, fo, hO(), IJ(), J0(), J8() (+12 more)
+### Community 65 - "Community 65"
+Cohesion: 0.15
+Nodes (16): bW(), c5(), gG, hG, IW(), jc(), kG, Md (+8 more)
 
-### Community 71 - "Community 71"
+### Community 66 - "Community 66"
+Cohesion: 0.16
+Nodes (9): Ac(), Dd(), g$(), h5(), hM(), i6(), sK, vG() (+1 more)
+
+### Community 67 - "Community 67"
+Cohesion: 0.12
+Nodes (20): aG, AM, bB(), cZ(), eB(), fl(), Jz(), Kz() (+12 more)
+
+### Community 68 - "Community 68"
+Cohesion: 0.16
+Nodes (20): aT(), aV, aW(), Bf(), bM, bO(), gO(), Hne() (+12 more)
+
+### Community 69 - "Community 69"
 Cohesion: 0.29
 Nodes (8): C(), d(), f(), R, __vite__mapDeps(), i, __vite__mapDeps(), _$
 
-### Community 72 - "Community 72"
+### Community 70 - "Community 70"
 Cohesion: 0.13
-Nodes (9): a6, F0(), iZ(), mM(), Qae, qd, sZ(), U9() (+1 more)
+Nodes (3): cancel(), GS, tD
+
+### Community 71 - "Community 71"
+Cohesion: 0.12
+Nodes (19): _$(), Cf(), dae(), hae(), iue(), LE(), lue(), mae() (+11 more)
+
+### Community 72 - "Community 72"
+Cohesion: 0.19
+Nodes (19): aW(), DC, deleteProperty(), dW, get(), has(), Hd, j1() (+11 more)
+
+### Community 73 - "Community 73"
+Cohesion: 0.15
+Nodes (16): a(), AE(), aq, cl, Die(), Hge(), mge(), OE() (+8 more)
 
 ### Community 74 - "Community 74"
-Cohesion: 0.16
-Nodes (11): eZ(), F9(), k5(), l5(), l9, lZ(), n5, oZ() (+3 more)
+Cohesion: 0.14
+Nodes (19): a7(), cbe(), Dge(), EM, fq, g7(), Ln(), p7() (+11 more)
 
 ### Community 75 - "Community 75"
+Cohesion: 0.12
+Nodes (18): dte(), ea(), fte(), gme(), iO(), Ip(), K1(), sO() (+10 more)
+
+### Community 76 - "Community 76"
 Cohesion: 0.25
 Nodes (5): ci(), di(), mK(), tX(), UD()
 
-### Community 76 - "Community 76"
-Cohesion: 0.14
-Nodes (13): aK(), dW, Hd, hM(), iU, jD(), lD(), mne() (+5 more)
-
 ### Community 77 - "Community 77"
-Cohesion: 0.15
-Nodes (18): Aee(), bee(), _ee(), ete(), gee(), hee(), jee(), mee() (+10 more)
-
-### Community 78 - "Community 78"
 Cohesion: 0.13
 Nodes (8): Encodable, Date, FileAttributeKey, IONFILEItemAttributeModel, IONFILEItemType, directory, file, Configuration
 
-### Community 80 - "Community 80"
+### Community 79 - "Community 79"
 Cohesion: 0.15
 Nodes (18): C1(), constructor(), En(), gte(), hi(), iC(), oB, Pr() (+10 more)
 
-### Community 82 - "Community 82"
-Cohesion: 0.18
-Nodes (17): bE(), bne(), BS(), createDraft(), finishDraft(), fne(), lU, $ne() (+9 more)
+### Community 81 - "Community 81"
+Cohesion: 0.26
+Nodes (17): _0(), c2(), E2(), gt(), hq, Hr(), k$(), nr() (+9 more)
 
-### Community 84 - "Community 84"
+### Community 83 - "Community 83"
+Cohesion: 0.12
+Nodes (17): gC(), gfe(), gr(), jx, kle(), N2(), pc(), PT() (+9 more)
+
+### Community 85 - "Community 85"
 Cohesion: 0.51
 Nodes (8): CapacitorException, convertBody(), convertFormData(), createProxyUrl(), dummy, initBridge(), isRelativeOrProxyUrl(), readFileAsBase64()
 
-### Community 87 - "Community 87"
-Cohesion: 0.16
-Nodes (14): Ahe(), ape(), concat(), gve(), iF(), jme(), kve(), m$() (+6 more)
-
 ### Community 88 - "Community 88"
-Cohesion: 0.18
-Nodes (16): Aue(), ehe(), Et(), Fue(), hve(), jfe(), mr, Mue() (+8 more)
+Cohesion: 0.19
+Nodes (16): a(), a7(), DS(), I(), k6(), KA(), mse(), nee() (+8 more)
 
 ### Community 89 - "Community 89"
-Cohesion: 0.13
+Cohesion: 0.12
+Nodes (15): D7(), eH, eW(), fG(), jY(), kD(), l6(), Qd (+7 more)
+
+### Community 90 - "Community 90"
+Cohesion: 0.12
 Nodes (5): lK(), nn(), rX, t6, Vf()
 
 ### Community 91 - "Community 91"
-Cohesion: 0.17
-Nodes (5): D0(), Ed(), gY, iY(), O0()
+Cohesion: 0.14
+Nodes (16): ape(), Aue(), ehe(), Hne(), hve(), jfe(), jme(), mr (+8 more)
 
 ### Community 92 - "Community 92"
-Cohesion: 0.13
-Nodes (15): code:bash (# 1. Install dependencies), code:bash (npm run build), code:bash (# Sync web dist/ and Capacitor plugins into native projects), code:block4 (ProjectPulse 2.0/), Installation & Launch, 🛠️ Key Capabilities & Operational Modules, 📄 License, Native Mobile Builds (iOS & Android via Capacitor 8) (+7 more)
-
-### Community 93 - "Community 93"
-Cohesion: 0.19
-Nodes (8): c5(), gG, jc(), kG, Md, p2, px, WG()
+Cohesion: 0.15
+Nodes (15): IONFILEChunkPublisherError, cantEncodeData, notAbleToReadFile, IONFILEDirectoryManagerError, alreadyExists, notEmpty, IONFILEError, IONFILEFileManagerError (+7 more)
 
 ### Community 94 - "Community 94"
 Cohesion: 0.13
-Nodes (15): axe(), Cte(), dE(), dp, ete(), gU, Ki(), Lae() (+7 more)
+Nodes (15): code:bash (# 1. Install dependencies), code:bash (npm run build), code:bash (# Sync web dist/ and Capacitor plugins into native projects), code:block4 (ProjectPulse 2.0/), Installation & Launch, 🛠️ Key Capabilities & Operational Modules, 📄 License, Native Mobile Builds (iOS & Android via Capacitor 8) (+7 more)
 
 ### Community 95 - "Community 95"
+Cohesion: 0.13
+Nodes (14): bU, copy(), eG, fD, FE(), hU, il, jz() (+6 more)
+
+### Community 96 - "Community 96"
 Cohesion: 0.14
 Nodes (5): AppDelegate, SceneDelegate, UIApplicationDelegate, UIResponder, UIWindowSceneDelegate
 
+### Community 97 - "Community 97"
+Cohesion: 0.19
+Nodes (12): Ahe(), concat(), gve(), iF(), kve(), m$(), Nxe, oK() (+4 more)
+
 ### Community 98 - "Community 98"
-Cohesion: 0.15
-Nodes (14): dte(), fte(), gme(), hme(), iO(), Ip(), qme(), tre() (+6 more)
+Cohesion: 0.14
+Nodes (14): Af(), bie(), _ie(), Iie(), l2(), m6(), p6(), qse() (+6 more)
 
 ### Community 99 - "Community 99"
 Cohesion: 0.14
-Nodes (11): $ae(), dx, hx(), ix, kX(), M0(), ox, sx (+3 more)
-
-### Community 100 - "Community 100"
-Cohesion: 0.14
-Nodes (13): aoe(), $B(), bde(), cH, KB(), lq(), si(), uM (+5 more)
+Nodes (14): ble(), Bpe(), c$(), copy(), cpe(), dpe(), Ji(), k0() (+6 more)
 
 ### Community 101 - "Community 101"
-Cohesion: 0.15
-Nodes (13): A0(), Bhe(), c6, e6, Ir(), n2(), o5(), oK() (+5 more)
+Cohesion: 0.18
+Nodes (14): gQ(), hq, Ir(), Kq(), nq(), o5(), q9(), qq() (+6 more)
 
 ### Community 102 - "Community 102"
-Cohesion: 0.18
-Nodes (13): Cc(), d5(), e9(), fx, Gp(), In(), j5(), Jd() (+5 more)
+Cohesion: 0.21
+Nodes (7): a6, F0(), i9(), iZ(), qd, sZ(), vx
 
 ### Community 103 - "Community 103"
-Cohesion: 0.18
-Nodes (12): aq(), eq, f5(), fD, kG(), l5(), lJ(), mJ() (+4 more)
-
-### Community 104 - "Community 104"
-Cohesion: 0.17
-Nodes (13): g6(), gx(), hK(), i6, m2, mK, nH, p6() (+5 more)
-
-### Community 105 - "Community 105"
-Cohesion: 0.24
-Nodes (13): a(), DS(), I(), iP(), jz(), mse(), q(), sE() (+5 more)
-
-### Community 106 - "Community 106"
-Cohesion: 0.2
-Nodes (7): hx, L0(), vG(), wD(), wY(), xG(), z0()
-
-### Community 107 - "Community 107"
-Cohesion: 0.21
+Cohesion: 0.19
 Nodes (4): d9(), dx(), t5, yK()
 
-### Community 108 - "Community 108"
-Cohesion: 0.2
-Nodes (12): b7(), Fa(), ha(), kme(), na, oO(), qve(), sJ() (+4 more)
+### Community 104 - "Community 104"
+Cohesion: 0.19
+Nodes (12): _6, b6(), dY, Gf(), Lr(), lY(), rC(), tY() (+4 more)
+
+### Community 105 - "Community 105"
+Cohesion: 0.17
+Nodes (13): cae(), e0e(), Eae(), Exe(), FJ(), gn(), hC, Jne() (+5 more)
+
+### Community 106 - "Community 106"
+Cohesion: 0.17
+Nodes (12): ane(), applyPatches(), e7(), fge(), iC(), nne(), rne(), u5 (+4 more)
 
 ### Community 109 - "Community 109"
+Cohesion: 0.24
+Nodes (12): bK(), fpe(), ga, hpe(), ipe(), jH, lpe(), oa() (+4 more)
+
+### Community 110 - "Community 110"
+Cohesion: 0.17
+Nodes (12): ao(), D$(), e$(), fW(), Gw(), HW(), la(), pbe() (+4 more)
+
+### Community 111 - "Community 111"
+Cohesion: 0.21
+Nodes (11): Ase(), gi(), hxe(), i5(), jxe(), kT(), pp, qxe() (+3 more)
+
+### Community 112 - "Community 112"
+Cohesion: 0.26
+Nodes (12): B0e(), Et(), G0e(), iV, Nl(), pi, rV, Sxe() (+4 more)
+
+### Community 113 - "Community 113"
+Cohesion: 0.18
+Nodes (12): b9(), cse(), dse(), dZ(), Gz(), iq, it(), mZ() (+4 more)
+
+### Community 114 - "Community 114"
+Cohesion: 0.18
+Nodes (10): aX, dfe(), ive(), L$, lW, no(), Pfe(), Sl (+2 more)
+
+### Community 115 - "Community 115"
 Cohesion: 0.23
 Nodes (4): IONFILEChunkPublisher, IONFILEChunkSubscription, Publisher, Subscription
 
-### Community 110 - "Community 110"
-Cohesion: 0.18
-Nodes (12): afe(), Dfe(), gK(), ife(), Kue, lfe(), Mfe(), nfe() (+4 more)
-
-### Community 111 - "Community 111"
-Cohesion: 0.17
-Nodes (12): D7(), fG(), getPrototypeOf(), jte(), kD(), kte(), l6(), oH (+4 more)
-
-### Community 112 - "Community 112"
-Cohesion: 0.17
-Nodes (12): _6(), cY, eU, Fr(), Gd, iK(), k6(), n6() (+4 more)
-
-### Community 113 - "Community 113"
-Cohesion: 0.2
-Nodes (12): e5(), fve(), gQ(), hq, Kq(), nq(), qq(), Wq() (+4 more)
-
-### Community 114 - "Community 114"
-Cohesion: 0.2
-Nodes (11): a5(), aY(), jM, n5(), nY, q6(), sY(), vq() (+3 more)
-
-### Community 115 - "Community 115"
-Cohesion: 0.21
-Nodes (11): Ct(), gc(), Gw(), Jw(), kre(), Kw, Nve(), s2 (+3 more)
-
-### Community 116 - "Community 116"
+### Community 119 - "Community 119"
 Cohesion: 0.17
 Nodes (11): ⚡ Bi-directional Excel Sync Sequence, code:mermaid (flowchart TD), code:mermaid (flowchart LR), code:mermaid (sequenceDiagram), code:mermaid (flowchart LR), code:mermaid (stateDiagram-v2), 🌊 Project Data Flow Pipeline, 🔄 Project Governance & Delivery Workflow (+3 more)
 
-### Community 118 - "Community 118"
-Cohesion: 0.25
-Nodes (11): cn(), cq, dP(), due(), f7(), jq, nq, Oae() (+3 more)
-
-### Community 119 - "Community 119"
-Cohesion: 0.22
-Nodes (11): cae(), dae(), Eae(), hae(), mae(), ME(), pae(), pD() (+3 more)
-
-### Community 120 - "Community 120"
-Cohesion: 0.22
-Nodes (4): iH, kf(), mx, subscribe()
-
 ### Community 121 - "Community 121"
-Cohesion: 0.18
-Nodes (10): Equatable, IONFILEEncoding, byteBuffer, string, IONFILEEncodingValueMapper, byteBuffer, string, IONFILESearchPath (+2 more)
+Cohesion: 0.24
+Nodes (4): hx, L0(), mx, subscribe()
 
 ### Community 122 - "Community 122"
 Cohesion: 0.22
-Nodes (11): dJ(), fJ(), hJ(), j7(), qJ(), rse(), tse(), uJ() (+3 more)
+Nodes (11): Bse(), clamp(), formatHsl(), FT(), I0(), lse(), mie(), n0() (+3 more)
 
 ### Community 123 - "Community 123"
 Cohesion: 0.18
-Nodes (7): bG(), BY, hG(), nD(), p5(), sM, uY()
+Nodes (10): Equatable, IONFILEEncoding, byteBuffer, string, IONFILEEncodingValueMapper, byteBuffer, string, IONFILESearchPath (+2 more)
 
 ### Community 124 - "Community 124"
-Cohesion: 0.2
-Nodes (9): eH, jY(), Qd, qK(), sH, tH, Uf(), y6() (+1 more)
+Cohesion: 0.24
+Nodes (7): Hhe(), Khe(), NK(), vH, Vhe(), Y(), yhe()
 
 ### Community 125 - "Community 125"
 Cohesion: 0.18
-Nodes (11): bU, copy(), eG, FE(), hU, il, kE, Nz() (+3 more)
+Nodes (11): dce(), fce(), Gce(), Hce(), Mce(), Oce(), pce(), po() (+3 more)
 
 ### Community 126 - "Community 126"
-Cohesion: 0.2
-Nodes (11): ac(), Cr(), CS(), iee(), ome(), pee(), TS(), u9() (+3 more)
+Cohesion: 0.22
+Nodes (10): aM(), D0(), Ed(), Gp(), iK(), iY(), n6(), O0() (+2 more)
 
 ### Community 127 - "Community 127"
-Cohesion: 0.18
-Nodes (11): cde(), dde(), Ede(), I1(), ide(), lde(), ode(), pde() (+3 more)
-
-### Community 129 - "Community 129"
 Cohesion: 0.35
 Nodes (7): C(), d(), f(), R, __vite__mapDeps(), m(), R()
 
-### Community 130 - "Community 130"
+### Community 128 - "Community 128"
+Cohesion: 0.29
+Nodes (9): getMergedFieldGuide(), GLOBAL_SHORTCUTS, ShortcutItem, STANDARD_FIELD_GUIDE, StandardFieldItem, VIEW_HELP_DATA, ViewHelpItem, HelpModal() (+1 more)
+
+### Community 129 - "Community 129"
 Cohesion: 0.18
 Nodes (10): 1.1 Brand Identity & Voice, 1.2 Design Tokens & System Replacements, 1. Executive Summary & Design Direction, 2. Actionable Task Checklist, 3. Verification & Acceptance Criteria, Anti-AI-Slop Implementation Plan: ProjectPulse 2.0, Batch 1: Token Discipline & Background De-Slopping (Priority 1), Batch 2: Icon & Copy De-Slopping (Priority 1) (+2 more)
 
+### Community 130 - "Community 130"
+Cohesion: 0.2
+Nodes (4): a9(), eK, n9, p5()
+
 ### Community 131 - "Community 131"
-Cohesion: 0.24
-Nodes (9): cC, gxe(), iV, pi, rV, Sxe(), uK, vK() (+1 more)
+Cohesion: 0.22
+Nodes (8): cD, eD(), jG(), Lf(), mG(), nG, pG(), sG()
 
 ### Community 132 - "Community 132"
-Cohesion: 0.2
-Nodes (10): Af(), bie(), _ie(), Iie(), qse(), r6, rie(), yie() (+2 more)
+Cohesion: 0.29
+Nodes (10): cn(), dP(), due(), Fue(), Oae(), oV, Sce(), u7() (+2 more)
 
 ### Community 133 - "Community 133"
 Cohesion: 0.2
-Nodes (6): dxe(), fxe(), ka, Lxe(), uxe(), xD()
+Nodes (7): bG(), BY, hG(), nD(), nG(), p5(), sG
 
 ### Community 134 - "Community 134"
 Cohesion: 0.2
-Nodes (10): eA(), Ghe(), hxe(), jhe(), La(), mxe(), pxe(), qhe() (+2 more)
+Nodes (9): a9(), dn(), Fp(), jG(), qG, sM, uY(), w6() (+1 more)
 
 ### Community 135 - "Community 135"
 Cohesion: 0.22
-Nodes (7): Ca(), Cne(), ea(), q0e, She(), sO(), yF()
+Nodes (9): Fa(), ha(), kme(), oO(), qve(), sJ(), updateYAxisWidth(), wme() (+1 more)
 
 ### Community 136 - "Community 136"
 Cohesion: 0.25
-Nodes (6): e9(), eK, n9, r5, r9(), uY()
+Nodes (4): k5(), rZ(), uZ, v9()
 
 ### Community 137 - "Community 137"
-Cohesion: 0.28
-Nodes (8): IONFILEChunkPublisherError, cantEncodeData, notAbleToReadFile, IONFILEDirectoryManagerError, alreadyExists, notEmpty, IONFILEError, LocalizedError
+Cohesion: 0.25
+Nodes (7): cx(), f5(), fx, hY(), jY(), s9, yt
 
 ### Community 138 - "Community 138"
+Cohesion: 0.36
+Nodes (8): $0e(), F0e(), fK(), iK(), lme(), P0e(), rK, S0()
+
+### Community 139 - "Community 139"
+Cohesion: 0.28
+Nodes (9): cse(), dse(), lse(), nse(), pH, sse(), sU, T0 (+1 more)
+
+### Community 140 - "Community 140"
+Cohesion: 0.22
+Nodes (9): Bhe(), Che(), ihe(), nhe(), ohe(), rhe(), she(), the() (+1 more)
+
+### Community 141 - "Community 141"
 Cohesion: 0.25
 Nodes (9): bT(), cne(), dne(), lne(), nne(), one(), rne(), Sne() (+1 more)
 
-### Community 139 - "Community 139"
+### Community 142 - "Community 142"
 Cohesion: 0.53
 Nodes (3): B(), m(), R()
 
-### Community 142 - "Community 142"
-Cohesion: 0.25
-Nodes (8): B0, h$(), n$(), r$(), tK, v$(), __vite__mapDeps(), zfe()
-
 ### Community 143 - "Community 143"
-Cohesion: 0.25
-Nodes (8): cE(), dG(), gre(), Hre(), kD(), qre(), sE(), Wre()
-
-### Community 144 - "Community 144"
-Cohesion: 0.25
-Nodes (8): cG(), d6(), eM(), Nc, nG(), pY(), sG, tG()
-
-### Community 145 - "Community 145"
-Cohesion: 0.29
-Nodes (8): fq(), iq(), mM, Oq(), pq, rq, tU, yM
-
-### Community 146 - "Community 146"
-Cohesion: 0.25
-Nodes (8): ci(), iD(), iG, nme(), pG(), Pme(), rme(), Xw()
+Cohesion: 0.22
+Nodes (8): MockFileManagerError, copyFileError, createDirectoryError, deleteDirectoryError, deleteFileError, itemAttributesError, moveFileError, readDirectoryError
 
 ### Community 147 - "Community 147"
 Cohesion: 0.25
-Nodes (8): _5(), i9(), iU, JX(), l9(), P(), xE(), xK()
+Nodes (7): bue(), hue(), que(), Vue(), Wue(), Xue(), zue()
 
 ### Community 148 - "Community 148"
-Cohesion: 0.36
-Nodes (8): Hhe(), Ji, joe(), Khe(), NK(), Uhe(), vH, Vhe()
+Cohesion: 0.29
+Nodes (8): bD(), che(), dhe(), fhe, Nhe(), pK, sU, W0()
 
 ### Community 149 - "Community 149"
 Cohesion: 0.25
-Nodes (8): fne(), gne(), $ne(), pU, to, une(), vne(), xne()
+Nodes (6): h6(), iY(), m2, rY(), v6(), yG()
 
 ### Community 150 - "Community 150"
 Cohesion: 0.29
-Nodes (7): IONFILEFileManagerError, cantCreateURL, cantDecodeData, directoryNotFound, fileNotFound, missingParentFolder, pathEscapesDirectory
+Nodes (8): fq(), iq(), mM, Oq(), pq, rq, tU, yM
 
 ### Community 151 - "Community 151"
-Cohesion: 0.33
-Nodes (7): aU, cre(), dre(), Dt, Fre(), Rre(), Sre()
+Cohesion: 0.29
+Nodes (7): bp(), cU, jie(), kie(), sie(), TE(), zge
 
 ### Community 152 - "Community 152"
 Cohesion: 0.29
-Nodes (7): As(), kK(), m6(), o2, r9(), sK(), XD()
+Nodes (7): getPrototypeOf(), jte(), kte(), oH, rU, wO(), z0()
 
 ### Community 153 - "Community 153"
-Cohesion: 0.29
-Nodes (7): Cf(), gse(), jse(), kie(), kse(), Tf(), vse()
-
-### Community 154 - "Community 154"
-Cohesion: 0.29
-Nodes (7): Che(), ihe(), nhe(), ohe(), she(), the(), x0()
-
-### Community 155 - "Community 155"
-Cohesion: 0.29
-Nodes (7): a9(), dn(), Fp(), jG(), qG, w6(), Zl()
+Cohesion: 0.33
+Nodes (3): isDesktopWebShell(), MobileLaunchQrButton(), MobileLaunchQrModalProps
 
 ### Community 156 - "Community 156"
-Cohesion: 0.29
-Nodes (7): Fue(), iue(), jp(), Nue(), oue(), Rue(), sue()
+Cohesion: 0.33
+Nodes (6): bae(), Jae(), Pn(), wae(), yae(), zae()
+
+### Community 157 - "Community 157"
+Cohesion: 0.4
+Nodes (6): gee(), hee(), qee(), v7(), vee(), wee()
 
 ### Community 158 - "Community 158"
 Cohesion: 0.33
-Nodes (6): bT(), c0(), ise(), nU, ose(), zie()
+Nodes (6): dJ(), Fr(), Jp, LT, uJ(), y5()
 
 ### Community 159 - "Community 159"
 Cohesion: 0.33
-Nodes (6): jU, lH, U0e(), ume(), wxe(), yxe()
+Nodes (4): Ca(), Cne(), q0e, She()
 
 ### Community 160 - "Community 160"
 Cohesion: 0.33
@@ -827,39 +790,43 @@ Nodes (6): bhe(), jhe(), khe(), whe(), Xhe(), yhe()
 
 ### Community 161 - "Community 161"
 Cohesion: 0.33
-Nodes (6): aae(), Cf(), G0, iae(), nae(), rae()
+Nodes (6): bT(), c0(), ise(), nU, ose(), zie()
 
 ### Community 162 - "Community 162"
 Cohesion: 0.33
-Nodes (5): bue(), que(), Wue(), Xue(), zue()
+Nodes (6): IONFILEDirectoryType, cache, document, library, notSyncedLibrary, temporary
 
 ### Community 163 - "Community 163"
 Cohesion: 0.33
-Nodes (6): bae(), Jae(), Pn(), wae(), yae(), zae()
+Nodes (6): dp, gU, Ki(), Nf(), pae(), _te()
 
 ### Community 164 - "Community 164"
 Cohesion: 0.33
-Nodes (6): IONFILEDirectoryType, cache, document, library, notSyncedLibrary, temporary
+Nodes (5): eue(), jde(), kde(), Qde(), wde()
 
 ### Community 165 - "Community 165"
-Cohesion: 0.33
-Nodes (6): c9(), ey, j6(), jK(), ry, ty()
+Cohesion: 0.4
+Nodes (5): 📚 Core Documentation, ⚡ Key Architectural Pillars, ⚡ Key Highlights, Welcome to the ProjectPulse 2.0 Wiki, Welcome to the ProjectPulse Wiki
 
 ### Community 166 - "Community 166"
 Cohesion: 0.33
-Nodes (6): Ale(), Dle(), Je(), Mle(), N0(), wse()
+Nodes (5): 1. Product Foundations, 2. Typography & Hierarchies, 3. Surface & Border Semantics (StyleSeed Standard), 4. Interaction & Motion Rules, ProjectPulse Design System — Master Specification
 
-### Community 167 - "Community 167"
-Cohesion: 0.33
-Nodes (6): Bw, cD(), Df(), fse(), pse(), qM
+### Community 168 - "Community 168"
+Cohesion: 0.4
+Nodes (5): bre(), gre(), nV, $re(), yre()
 
 ### Community 169 - "Community 169"
-Cohesion: 0.33
-Nodes (5): 1. Product Foundations, 2. Typography & Hierarchies, 3. Surface & Border Semantics (StyleSeed Standard), 4. Interaction & Motion Rules, ProjectPulse Design System — Master Specification
+Cohesion: 0.4
+Nodes (5): _8, Gne(), J7(), Wne(), Yne()
 
 ### Community 170 - "Community 170"
 Cohesion: 0.4
-Nodes (5): 📚 Core Documentation, ⚡ Key Architectural Pillars, ⚡ Key Highlights, Welcome to the ProjectPulse 2.0 Wiki, Welcome to the ProjectPulse Wiki
+Nodes (5): jpe(), kpe(), Npe(), qpe(), tF()
+
+### Community 171 - "Community 171"
+Cohesion: 0.4
+Nodes (5): B0, n$(), r$(), tK, v$()
 
 ### Community 172 - "Community 172"
 Cohesion: 0.4
@@ -867,159 +834,95 @@ Nodes (4): Ec, F6(), gK(), kK
 
 ### Community 173 - "Community 173"
 Cohesion: 0.4
-Nodes (5): _8, Gne(), J7(), Wne(), Yne()
-
-### Community 174 - "Community 174"
-Cohesion: 0.4
-Nodes (5): jpe(), kpe(), Npe(), qpe(), tF()
-
-### Community 175 - "Community 175"
-Cohesion: 0.4
-Nodes (5): ave(), Ixe(), nve(), Pf(), rve()
-
-### Community 176 - "Community 176"
-Cohesion: 0.4
 Nodes (5): ere(), j0e(), k0e(), Qte(), ts()
 
-### Community 184 - "Community 184"
-Cohesion: 0.4
-Nodes (5): bme(), Gme(), Kme(), wme(), yme()
-
-### Community 185 - "Community 185"
-Cohesion: 0.4
-Nodes (5): eue(), jde(), kde(), Qde(), wde()
-
-### Community 186 - "Community 186"
-Cohesion: 0.4
-Nodes (5): cee(), g7(), I8(), see(), u7()
-
-### Community 187 - "Community 187"
-Cohesion: 0.4
-Nodes (5): aae(), c7(), iae(), oae(), sae()
-
-### Community 188 - "Community 188"
-Cohesion: 0.4
-Nodes (5): Gfe(), npe(), Nxe(), rpe(), xU
-
-### Community 189 - "Community 189"
-Cohesion: 0.4
-Nodes (5): Ere(), Mre(), n7(), _re(), u8
-
-### Community 190 - "Community 190"
-Cohesion: 0.4
-Nodes (5): gde(), gr(), kle(), Nle(), Sle()
-
-### Community 191 - "Community 191"
+### Community 181 - "Community 181"
 Cohesion: 0.5
-Nodes (4): bre(), nV, $re(), yre()
+Nodes (4): nae(), pne(), RO(), Wce()
 
-### Community 192 - "Community 192"
+### Community 182 - "Community 182"
 Cohesion: 0.5
-Nodes (4): Gce(), Kce(), Xce(), Yce()
+Nodes (4): aD(), gM(), sD(), xx
 
-### Community 193 - "Community 193"
+### Community 183 - "Community 183"
 Cohesion: 0.5
 Nodes (4): Cie(), eie, O0, tie
 
-### Community 194 - "Community 194"
+### Community 184 - "Community 184"
 Cohesion: 0.5
 Nodes (4): constructor(), setAutoFreeze(), setUseStrictIteration(), setUseStrictShallowCopy()
 
-### Community 195 - "Community 195"
+### Community 185 - "Community 185"
 Cohesion: 0.5
-Nodes (4): iue(), lue(), oue(), rP()
+Nodes (4): Gce(), Kce(), Xce(), Yce()
 
-### Community 196 - "Community 196"
+### Community 186 - "Community 186"
 Cohesion: 0.5
 Nodes (4): IONFILEStringEncoding, ascii, utf16, utf8
 
-### Community 197 - "Community 197"
-Cohesion: 0.5
-Nodes (4): H0e(), Sf(), U0e(), V0e()
-
-### Community 198 - "Community 198"
-Cohesion: 0.5
-Nodes (4): Bre(), lre(), Xre(), zre()
-
-### Community 199 - "Community 199"
-Cohesion: 0.5
-Nodes (4): ES(), GA(), uB, yB()
-
-### Community 202 - "Community 202"
+### Community 189 - "Community 189"
 Cohesion: 0.67
-Nodes (3): Ode(), Pde(), Rde()
+Nodes (3): Hte(), Jo(), vte()
 
-### Community 203 - "Community 203"
-Cohesion: 0.67
-Nodes (3): B0e(), Nl(), z0e()
-
-### Community 204 - "Community 204"
-Cohesion: 0.67
-Nodes (3): bme(), yme(), zme()
-
-### Community 205 - "Community 205"
-Cohesion: 0.67
-Nodes (3): Hce(), qce(), Wce()
-
-### Community 206 - "Community 206"
-Cohesion: 0.67
-Nodes (3): aV, Lre(), zre()
-
-### Community 207 - "Community 207"
-Cohesion: 0.67
-Nodes (3): D0e(), M0e(), O0e()
-
-### Community 208 - "Community 208"
+### Community 190 - "Community 190"
 Cohesion: 0.67
 Nodes (3): kY(), XY(), yY()
 
-### Community 209 - "Community 209"
+### Community 191 - "Community 191"
 Cohesion: 0.67
-Nodes (3): d2(), nD, uG()
+Nodes (3): Fce(), Ice(), Lce()
 
-### Community 210 - "Community 210"
+### Community 192 - "Community 192"
 Cohesion: 0.67
 Nodes (3): cme(), Nme(), Sme()
 
-### Community 211 - "Community 211"
+### Community 193 - "Community 193"
 Cohesion: 0.67
 Nodes (3): dl(), IS, jr()
 
-### Community 213 - "Community 213"
+### Community 194 - "Community 194"
 Cohesion: 0.67
-Nodes (3): bpe(), wpe(), ype()
+Nodes (3): Hce(), qce(), Wce()
 
-### Community 214 - "Community 214"
+### Community 195 - "Community 195"
 Cohesion: 0.67
-Nodes (3): Bte(), Lte(), zte()
+Nodes (3): Ode(), Pde(), Rde()
 
-### Community 216 - "Community 216"
+### Community 196 - "Community 196"
 Cohesion: 0.67
-Nodes (3): Dz(), ot(), Uz
+Nodes (3): Xde(), Yde(), Zde()
 
-### Community 217 - "Community 217"
+### Community 197 - "Community 197"
 Cohesion: 0.67
-Nodes (3): B0e(), X0e(), z0e()
+Nodes (3): aV, Lre(), zre()
+
+### Community 198 - "Community 198"
+Cohesion: 0.67
+Nodes (3): Ki(), sne(), vo()
+
+### Community 199 - "Community 199"
+Cohesion: 0.67
+Nodes (3): bme(), yme(), zme()
 
 ## Knowledge Gaps
-- **290 isolated node(s):** `env`, `config`, `notEmpty`, `alreadyExists`, `cantCreateURL` (+285 more)
+- **291 isolated node(s):** `env`, `config`, `notEmpty`, `alreadyExists`, `cantCreateURL` (+286 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `S()` connect `Community 3` to `Community 132`, `Community 5`, `Community 6`, `Community 14`, `Community 16`, `Community 18`, `Community 21`, `Community 24`, `Community 25`, `Community 29`, `Community 30`, `Community 34`, `Community 45`, `Community 49`, `Community 50`, `Community 52`, `Community 57`, `Community 58`, `Community 74`, `Community 76`, `Community 77`, `Community 94`, `Community 98`, `Community 101`, `Community 105`, `Community 115`, `Community 125`?**
+- **Why does `S()` connect `Community 106` to `Community 5`, `Community 9`, `Community 11`, `Community 12`, `Community 13`, `Community 14`, `Community 22`, `Community 23`, `Community 157`, `Community 30`, `Community 31`, `Community 32`, `Community 163`, `Community 39`, `Community 56`, `Community 57`, `Community 58`, `Community 67`, `Community 73`, `Community 74`, `Community 75`, `Community 81`, `Community 88`, `Community 89`, `Community 95`, `Community 98`, `Community 101`, `Community 111`?**
   _High betweenness centrality (0.359) - this node is a cross-community bridge._
-- **Why does `MockFileManagerError` connect `Community 66` to `Community 53`?**
+- **Why does `MockFileManagerError` connect `Community 143` to `Community 49`?**
   _High betweenness centrality (0.081) - this node is a cross-community bridge._
-- **Why does `MockFileManager` connect `Community 66` to `Community 11`, `Community 86`?**
+- **Why does `MockFileManager` connect `Community 116` to `Community 15`, `Community 86`, `Community 143`?**
   _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **What connects `env`, `config`, `notEmpty` to the rest of the system?**
-  _290 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _291 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.01 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.03 - nodes in this community are weakly interconnected._
-- **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.04 - nodes in this community are weakly interconnected._
+- **Should `Community 2` be split into smaller, more focused modules?**
+  _Cohesion score 0.05 - nodes in this community are weakly interconnected._

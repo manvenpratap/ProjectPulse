@@ -819,6 +819,10 @@
     "mtime": 1794069784.6498976,
     "hash": "2b36426d5ad7e08ef79746aa524f4fb7"
   },
+  "/Volumes/Study/Projects/ProjectPulse 2.0/src/vite-env.d.ts": {
+    "mtime": 1795016838.1242907,
+    "hash": "7f8d74d1109720769092a3ae362dc6be"
+  },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/types/index.ts": {
     "mtime": 1794368652.6382096,
     "hash": "6460070d9a313a72af4c7f30bfe89fd6"
@@ -1095,9 +1099,13 @@
     "mtime": 1794511260.3843567,
     "hash": "db76c1304bbdcbb114baa4831fe53a9b"
   },
+  "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/reports/InteractivePivotStudio.tsx": {
+    "mtime": 1795016963.262499,
+    "hash": "888a02b66b994b46a6c2a703ed62380b"
+  },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/reports/ReportView.tsx": {
-    "mtime": 1794759263.591269,
-    "hash": "8fdfec65d45ec102b5278e8ba621120b"
+    "mtime": 1795017029.6821065,
+    "hash": "270ed800f678ac035d9154bab6629335"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/components/deliveries/DeliveriesView.tsx": {
     "mtime": 1794760485.6890826,
@@ -1114,6 +1122,10 @@
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/hooks/useEntityDraft.ts": {
     "mtime": 1794501457.5833726,
     "hash": "7d9df4fc2dc6da9e3406fd99f8cf3208"
+  },
+  "/Volumes/Study/Projects/ProjectPulse 2.0/src/services/perspectiveService.ts": {
+    "mtime": 1795016853.0425322,
+    "hash": "dfa4bc079807d3ff0b5e815a9c736547"
   },
   "/Volumes/Study/Projects/ProjectPulse 2.0/src/services/exportService.ts": {
     "mtime": 1794297486.7015765,

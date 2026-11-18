@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useProject } from '../../store/ProjectContext';
 import CxoEmailBriefing from './CxoEmailBriefing';
+import InteractivePivotStudio from './InteractivePivotStudio';
 import { 
   FileText, 
   Download, 
@@ -17,7 +18,8 @@ import {
   Package,
   ShieldAlert,
   Users,
-  Layers
+  Layers,
+  Table2
 } from 'lucide-react';
 import Button from '../shared/Button';
 import PageHeader from '../shared/PageHeader';
@@ -44,8 +46,8 @@ import { AnimatedMetric } from '../shared/AnimatedMetric';
 
 const COLORS = ['#4F46E5', '#10B981', '#F59E0B', '#E11D48', '#8B5CF6', '#06B6D4', '#EC4899'];
 
-type ReportType = 'status' | 'cxo' | 'milestones' | 'workload' | 'architecture';
-const VALID_REPORT_TABS = new Set(['status', 'cxo', 'milestones', 'workload', 'architecture']);
+type ReportType = 'status' | 'cxo' | 'pivot' | 'milestones' | 'workload' | 'architecture';
+const VALID_REPORT_TABS = new Set(['status', 'cxo', 'pivot', 'milestones', 'workload', 'architecture']);
 
 const ReportView: React.FC = () => {
   const { state, activeSubTab } = useProject();
@@ -105,7 +107,7 @@ const ReportView: React.FC = () => {
       <PageHeader
         icon={FileText}
         title="Executive Reporting & Board Packs"
-        subtitle={`${state.name || 'Executive Dossier'} • 5 Board Dossiers & CXO Briefing`}
+        subtitle={`${state.name || 'Executive Dossier'} • 6 Board Dossiers, Pivot Studio & CXO Briefing`}
         className="print:hidden"
         primaryAction={
           <Button variant="primary" size="sm" className="h-9 px-3.5 rounded-xl font-bold active:scale-95 shadow-xs flex items-center gap-1.5" onClick={handlePrint}>
@@ -125,6 +127,7 @@ const ReportView: React.FC = () => {
             {[
               { id: 'status', label: 'Status Summary', icon: TrendingUp },
               { id: 'cxo', label: 'CXO Email Briefing', icon: Mail },
+              { id: 'pivot', label: 'Pivot Studio', icon: Table2 },
               { id: 'milestones', label: 'Release Checklist', icon: Flag },
               { id: 'workload', label: 'Capacity & Workload', icon: Clock },
               { id: 'architecture', label: 'Module Breakdown', icon: Layers },
@@ -152,6 +155,11 @@ const ReportView: React.FC = () => {
           {reportType === 'cxo' ? (
             <div className="w-full animate-in fade-in duration-300">
               <CxoEmailBriefing embedded={true} />
+            </div>
+          ) : reportType === 'pivot' ? (
+            /* TAB 3: INTERACTIVE PIVOT STUDIO (Perspective WebAssembly Cockpit) */
+            <div className="w-full animate-in fade-in duration-300">
+              <InteractivePivotStudio />
             </div>
           ) : (
             /* Actual Report Sheet */
