@@ -17,7 +17,6 @@ import {
   Edit2,
   ExternalLink,
   Layers,
-  Sparkles,
   Tag,
   AlertCircle,
   Copy,

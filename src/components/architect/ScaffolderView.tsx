@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useProject } from '../../store/ProjectContext';
 import { TaskStatus, TaskPriority, Feature } from '../../types';
-import { todayStr, getTeamNames } from '../../utils/projectUtils';
+import { todayStr, getTeamNames, generateSecureId } from '../../utils/projectUtils';
 import {
   Blocks,
   Plus,
@@ -77,7 +77,7 @@ const PRESET_BLUEPRINTS = [
 ];
 
 const createInitialModule = (name = '', type = 'Server'): ScaffoldModule => ({
-  id: `mod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  id: generateSecureId('mod-'),
   name,
   type,
   assignee: '',
@@ -192,7 +192,7 @@ export const ScaffolderView: React.FC = () => {
     if (!target) return;
     const duplicated: ScaffoldModule = {
       ...target,
-      id: `mod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: generateSecureId('mod-'),
       name: `${target.name} (Copy)`
     };
     const idx = modules.findIndex(m => m.id === id);
@@ -234,7 +234,7 @@ export const ScaffolderView: React.FC = () => {
     const toDuplicate = modules.filter(m => selectedModuleIds.has(m.id));
     const newItems = toDuplicate.map(m => ({
       ...m,
-      id: `mod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: generateSecureId('mod-'),
       name: `${m.name} (Copy)`
     }));
     setModules(prev => [...prev, ...newItems]);
@@ -271,7 +271,7 @@ export const ScaffolderView: React.FC = () => {
         const screens = (parts[6] || '').split('|').map(s => s.trim()).filter(Boolean).join('\n');
 
         parsed.push({
-          id: `mod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          id: generateSecureId('mod-'),
           name: parts[0],
           type,
           assignee,

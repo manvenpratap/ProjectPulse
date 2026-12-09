@@ -306,3 +306,51 @@ export const formatItemCount = (count: number, label: string = 'records'): strin
   return `${count} ${trimmed}`;
 };
 
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/** Escape untrusted text before interpolating into HTML strings. */
+export const escapeHtml = (value: unknown): string => {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] || ch);
+};
+
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Recursively strip prototype-pollution keys from parsed JSON objects. */
+export const sanitizeParsedJson = <T>(input: T): T => {
+  if (Array.isArray(input)) {
+    return input.map((item) => sanitizeParsedJson(item)) as unknown as T;
+  }
+  if (input !== null && typeof input === 'object') {
+    const clean: Record<string, unknown> = {};
+    for (const key of Object.keys(input as Record<string, unknown>)) {
+      if (DANGEROUS_KEYS.has(key)) continue;
+      clean[key] = sanitizeParsedJson((input as Record<string, unknown>)[key]);
+    }
+    return clean as T;
+  }
+  return input;
+};
+
+/** Generate a CSPRNG-backed unique identifier. */
+export const generateSecureId = (prefix: string = ''): string => {
+  const c = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  let token: string;
+  if (c && typeof c.randomUUID === 'function') {
+    token = c.randomUUID();
+  } else if (c && typeof c.getRandomValues === 'function') {
+    const bytes = new Uint8Array(8);
+    c.getRandomValues(bytes);
+    token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  } else {
+    token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+  return prefix ? `${prefix}${token}` : token;
+};
+
+

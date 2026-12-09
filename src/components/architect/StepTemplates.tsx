@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   RefreshCw,
   FileText,
-  Sparkles,
   Check,
   X,
   PlusCircle,
@@ -139,7 +138,7 @@ export const getCategoryMeta = (cat: string) => {
     case 'Testing':
       return { color: 'text-emerald-500', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', icon: CheckCircle2 };
     case 'Design':
-      return { color: 'text-pink-500', bg: 'bg-pink-500/10', border: 'border-pink-500/20', icon: Sparkles };
+      return { color: 'text-pink-500', bg: 'bg-pink-500/10', border: 'border-pink-500/20', icon: Layers };
     default:
       return { color: 'text-[var(--color-primary-hex)]', bg: 'bg-[var(--color-primary-highlight-hex)]', border: 'border-[var(--color-primary-hex)]/20', icon: Zap };
   }
@@ -1243,7 +1242,7 @@ const StepTemplates: React.FC = () => {
               title="Browse standard industry workflow presets"
               className="h-9 px-3 text-xs font-semibold rounded-xl"
             >
-              <Sparkles size={13} className="text-amber-500 mr-1.5" />
+              <Layers size={13} className="text-amber-500 mr-1.5" />
               <span className="hidden sm:inline">ALM Presets</span>
             </Button>
 
@@ -2327,7 +2326,7 @@ const StepTemplates: React.FC = () => {
                 /* Standard Footer */
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                   <div className="text-xs text-[var(--color-text-muted)] flex items-center gap-2">
-                    <Sparkles size={13} className="text-emerald-500" />
+                    <Layers size={13} className="text-emerald-500" />
                     <span>
                       {impact.taskCount > 0 
                         ? `${impact.taskCount} tasks currently mapped to this blueprint` 
@@ -2556,7 +2555,7 @@ const StepTemplates: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-2.5">
                   <h4 className="font-bold text-xs text-[var(--color-text)] uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles size={13} className="text-emerald-500" />
+                    <Layers size={13} className="text-emerald-500" />
                     Linked Project Tasks ({matchingTasks.length})
                   </h4>
                   {matchingTasks.length > 0 && (

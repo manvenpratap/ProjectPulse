@@ -19,7 +19,7 @@ import {
   RefreshCw,
   Maximize2,
   Minimize2,
-  Sparkles,
+  Compass,
   Layers,
   Package,
   Bug,
@@ -435,7 +435,7 @@ export const InteractivePivotStudio: React.FC = () => {
             className="overflow-hidden"
           >
             <div className="p-4 rounded-2xl bg-[var(--color-surface-2)] border border-[var(--color-divider)] text-xs text-[var(--color-text-muted)] flex items-start gap-3">
-              <Sparkles size={16} className="text-[var(--color-primary-hex)] shrink-0 mt-0.5" />
+              <Compass size={16} className="text-[var(--color-primary-hex)] shrink-0 mt-0.5" />
               <div className="space-y-1 leading-relaxed">
                 <span className="font-bold text-[var(--color-text)]">How to explore visualizations & pivots:</span>
                 <p>

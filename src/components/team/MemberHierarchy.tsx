@@ -16,7 +16,6 @@ import {
   ChevronDown,
   ChevronRight,
   Layers,
-  Sparkles,
   UserCheck,
   Mail,
   X,
@@ -966,7 +965,7 @@ const MemberHierarchy: React.FC<MemberHierarchyProps> = ({ onSelectMember, class
         {/* ── Search Match Quick Jump Banner ── */}
         {searchQuery && searchMatchingIds.size > 0 && (
           <div className="absolute left-4 top-4 z-20 px-3 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-lg flex items-center gap-2 text-xs">
-            <Sparkles size={13} className="text-amber-500" />
+            <Search size={13} className="text-amber-500" />
             <span className="font-semibold text-[var(--color-text)]">
               {searchMatchingIds.size} match{searchMatchingIds.size !== 1 ? 'es' : ''} found
             </span>

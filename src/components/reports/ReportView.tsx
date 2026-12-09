@@ -27,7 +27,7 @@ import PageHeader from '../shared/PageHeader';
 import SectionHelpButton from '../shared/SectionHelpButton';
 import clsx from 'clsx';
 import { TaskStatus, TaskPriority } from '../../types';
-import { getHealthScore, fmtDate } from '../../utils/projectUtils';
+import { getHealthScore, fmtDate, isRaidActive } from '../../utils/projectUtils';
 import { 
   BarChart, 
   Bar, 
@@ -96,7 +96,7 @@ const ReportView: React.FC = () => {
     return t.status !== TaskStatus.COMPLETED && t.dueDate && new Date(t.dueDate) < new Date();
   });
 
-  const activeRaids = (state.raids || []).filter(r => r.status === 'Active');
+  const activeRaids = (state.raids || []).filter(r => isRaidActive(r.status));
   const pendingDecisions = (state.decisions || []).filter(d => d.status === 'Pending Sign-off');
 
   const handlePrint = () => {

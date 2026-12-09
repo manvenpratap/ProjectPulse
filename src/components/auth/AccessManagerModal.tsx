@@ -24,7 +24,7 @@ import {
   RotateCcw, 
   X, 
   CheckCheck,
-  Sparkles
+  UserPlus
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -728,7 +728,7 @@ export const AccessManagerModal: React.FC<AccessManagerModalProps> = ({ isOpen, 
                   </p>
                 </div>
                 <div className="w-8 h-8 rounded-xl bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] flex items-center justify-center shrink-0">
-                  <Sparkles size={16} />
+                  <UserPlus size={16} />
                 </div>
               </div>
 

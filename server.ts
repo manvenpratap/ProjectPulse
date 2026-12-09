@@ -32,12 +32,51 @@ function getLanUrls(port: number, protocol = "http"): string[] {
 async function startServer() {
   const app = express();
   const PORT = 3000;
+  app.disable("x-powered-by");
 
-  app.use(express.json());
+  // Security headers & smuggling/override header rejection
+  app.use((req, res, next) => {
+    const hasCl = req.headers["content-length"] !== undefined;
+    const hasTe = req.headers["transfer-encoding"] !== undefined;
+    if (
+      (hasCl && hasTe) ||
+      Array.isArray(req.headers["content-length"]) ||
+      req.headers["x-host"] ||
+      req.headers["x-original-url"] ||
+      req.headers["x-rewrite-url"]
+    ) {
+      return res.status(400).json({ error: "Invalid request headers" });
+    }
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    if (req.path.startsWith("/api/")) {
+      res.setHeader("Cache-Control", "no-store, private");
+      res.setHeader("Vary", "Origin");
+    }
+    next();
+  });
+
+  app.use(express.json({ limit: "1mb", strict: true }));
+
+  // Sliding-window peer-IP rate limiter for AI endpoint (15 req / 60s)
+  const analyzeHits = new Map<string, number[]>();
+  const ANALYZE_WINDOW_MS = 60_000;
+  const ANALYZE_MAX_REQ = 15;
+  function checkAnalyzeRateLimit(peerIp: string): boolean {
+    const now = Date.now();
+    const recent = (analyzeHits.get(peerIp) || []).filter((t) => now - t < ANALYZE_WINDOW_MS);
+    if (recent.length >= ANALYZE_MAX_REQ) {
+      analyzeHits.set(peerIp, recent);
+      return false;
+    }
+    recent.push(now);
+    analyzeHits.set(peerIp, recent);
+    return true;
+  }
 
   // Local LAN discovery for Mobile Safari QR launcher
   app.get("/api/network-info", (req, res) => {
-    const proto = req.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.protocol || "http";
+    const proto = req.protocol === "https" ? "https" : "http";
     res.json({
       port: PORT,
       protocol: proto,
@@ -48,7 +87,14 @@ async function startServer() {
   // AI Analysis API
   app.post("/api/analyze", async (req, res) => {
     try {
-      const { state } = req.body;
+      const peerIp = req.socket.remoteAddress || "unknown";
+      if (!checkAnalyzeRateLimit(peerIp)) {
+        return res.status(429).json({ error: "Rate limit exceeded. Please wait before requesting another analysis." });
+      }
+      const { state } = req.body || {};
+      if (!state || typeof state !== "object" || !Array.isArray(state.tasks)) {
+        return res.status(400).json({ error: "Invalid project state payload." });
+      }
       if (!process.env.GEMINI_API_KEY) {
         return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server." });
       }

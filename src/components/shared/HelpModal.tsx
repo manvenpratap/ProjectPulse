@@ -6,7 +6,6 @@ import {
   HelpCircle, 
   Search, 
   Keyboard, 
-  Sparkles, 
   Layers, 
   Sliders, 
   Lightbulb, 
@@ -175,7 +174,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, targetView, targ
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
               )}
             >
-              <Sparkles size={13} />
+              <BookOpen size={13} />
               <span>Screen Guide</span>
             </button>
             <button

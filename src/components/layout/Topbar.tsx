@@ -20,7 +20,7 @@ import {
   ShieldAlert,
   Layers,
   Users,
-  Sparkles
+  SlidersHorizontal
 } from 'lucide-react';
 import clsx from 'clsx';
 import ThemeFlyout from './ThemeFlyout';
@@ -427,7 +427,7 @@ const Topbar: React.FC<TopbarProps> = ({ toggleSidebar }) => {
       case 'raid': return <ShieldAlert size={13} className="text-amber-500 shrink-0" aria-hidden="true" />;
       case 'feature': return <Layers size={13} className="text-violet-500 shrink-0" aria-hidden="true" />;
       case 'member': return <Users size={13} className="text-cyan-500 shrink-0" aria-hidden="true" />;
-      case 'spell': return <Sparkles size={13} className="text-[var(--color-primary-hex)] shrink-0" aria-hidden="true" />;
+      case 'spell': return <SlidersHorizontal size={13} className="text-[var(--color-primary-hex)] shrink-0" aria-hidden="true" />;
       default: return <Compass size={13} className="text-[var(--color-primary-hex)] shrink-0" aria-hidden="true" />;
     }
   };

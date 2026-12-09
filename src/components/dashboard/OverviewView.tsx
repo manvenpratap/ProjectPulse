@@ -1374,10 +1374,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.02, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('health')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect algorithmic health diagnostics and contributors"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('health'); }}
           >
             <div
@@ -1532,10 +1531,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.06, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('effort')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between items-center text-center cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect delivery velocity and forecast runway"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('effort'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -1609,10 +1607,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.1, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('ews')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-3 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-3 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect early warning signals and anomaly radar"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('ews'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -1736,10 +1733,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.12, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('effort')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-7 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-7 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect delivery velocity and burn rates"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('effort'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -1997,10 +1993,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.16, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('gravity')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-5 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-5 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect module gravity and architectural cohesion"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('gravity'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2116,10 +2111,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.18, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('governance')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect governance compliance and risk matrix"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('governance'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2235,10 +2229,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.21, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('scope')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-3 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect deliverable scope completion breakdown"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('scope'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2373,10 +2366,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.23, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('defects')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-4 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect defect resolution telemetry and quality triage"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('defects'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2455,10 +2447,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.25, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('team')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect team engineering bandwidth and resource capacity"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('team'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2532,10 +2523,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.27, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('governance')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-6 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 flex flex-col justify-between space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect governance compliance and steering decisions"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('governance'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2613,10 +2603,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.29, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('milestones')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-12 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-12 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect milestone phase gates and schedule runway"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('milestones'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">
@@ -2731,10 +2720,9 @@ export const OverviewView: React.FC = () => {
             transition={{ duration: shouldReduceMotion ? 0.1 : 0.24, delay: shouldReduceMotion ? 0 : 0.31, ease: COCKPIT_EASE }}
             onClick={() => setActiveDetail('deliverables')}
             onPointerMove={updateCardSpotlight}
-            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-8 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-3xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
+            className="spell-spotlight col-span-1 md:col-span-6 lg:col-span-8 p-6 bg-[var(--color-surface)] border border-[var(--color-divider)] hover:border-[var(--color-primary-hex)]/50 rounded-2xl shadow-2xs hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 space-y-4 cursor-pointer select-none group relative overflow-hidden active:scale-[0.99]"
             title="Click to inspect strategic deliverables and accomplishments"
-            role="button"
-            tabIndex={0}
+            data-interactive-card="true"
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveDetail('deliverables'); }}
           >
             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-highlight-hex)] px-2 py-0.5 rounded-full border border-[var(--color-primary-hex)]/20 shadow-2xs">

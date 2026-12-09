@@ -1,6 +1,8 @@
 // Lightweight event-driven Toast Notification Engine
 // Emil Kowalski micro-interactions · Zero external dependencies · High contrast
 
+import { generateSecureId } from './projectUtils';
+
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
 export interface ToastItem {
@@ -29,7 +31,7 @@ class ToastManager {
   }
 
   show(message: string, type: ToastType = 'info', duration: number = 3600) {
-    const id = 'toast_' + Math.random().toString(36).slice(2, 9);
+    const id = generateSecureId('toast_');
     const item: ToastItem = { id, type, message, duration };
     this.toasts = [...this.toasts, item];
     this.notify();

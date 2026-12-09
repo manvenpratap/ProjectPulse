@@ -238,13 +238,19 @@ const SetupView: React.FC = () => {
             <Button
               variant="primary"
               size="lg"
-              className="w-full mt-5 h-10 rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs bg-[var(--color-primary-hex)] text-[var(--color-primary-text)]"
+              className="w-full mt-5 min-h-[44px] sm:h-10 rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               onClick={handleCreate}
               disabled={!name.trim()}
+              aria-describedby={!name.trim() ? 'setup-create-hint' : undefined}
             >
               <span>Create Blank Project & Enter Hub</span>
               <ArrowRight size={15} />
             </Button>
+            {!name.trim() && (
+              <p id="setup-create-hint" className="mt-2 text-[11px] text-[var(--color-text-muted)] text-center">
+                Enter a project name above to enable workspace creation.
+              </p>
+            )}
           </motion.div>
 
           {/* Excel Import & Demo Database Options */}
@@ -258,7 +264,7 @@ const SetupView: React.FC = () => {
               <a
                 href="/demo-data.xlsx"
                 download
-                className="text-[11px] font-semibold text-[var(--color-primary-hex)] hover:underline flex items-center gap-1"
+                className="text-[11px] font-semibold text-[var(--color-primary-hex)] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 <Download size={11} /> Template .xlsx
               </a>
@@ -269,7 +275,7 @@ const SetupView: React.FC = () => {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isImporting}
-                className="h-9 px-3.5 bg-[var(--color-surface-2)] hover:bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg text-xs font-semibold text-[var(--color-text)] flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] sm:min-h-[36px] px-3.5 bg-[var(--color-surface-2)] hover:bg-[var(--color-surface)] border border-[var(--color-divider)] rounded-lg text-xs font-semibold text-[var(--color-text)] flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
                 {isImporting ? <Loader2 size={13} className="animate-spin text-indigo-500" /> : <UploadCloud size={13} className="text-indigo-500" />}
                 <span>Upload .xlsx File</span>
@@ -279,7 +285,7 @@ const SetupView: React.FC = () => {
                 type="button"
                 onClick={handleLoadDemo}
                 disabled={isImporting}
-                className="h-9 px-3.5 bg-indigo-500/10 hover:bg-indigo-500/15 border border-indigo-500/20 rounded-lg text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] sm:min-h-[36px] px-3.5 bg-indigo-500/10 hover:bg-indigo-500/15 border border-indigo-500/20 rounded-lg text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
                 {isImporting ? <Loader2 size={13} className="animate-spin" /> : <Database size={13} />}
                 <span>Load Demo Database</span>

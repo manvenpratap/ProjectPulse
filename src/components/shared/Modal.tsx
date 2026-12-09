@@ -54,21 +54,23 @@ const Modal: React.FC<ModalProps> = ({
         >
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            animate={{ opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } }}
+            exit={{ opacity: 0, transition: { duration: 0.13, ease: 'easeOut' } }}
             onClick={onClose}
             className="absolute inset-0 bg-black/35 backdrop-blur-sm overflow-hidden overscroll-contain"
           />
           
           <motion.div
             initial={isMobile ? { y: '100%', opacity: 1 } : { opacity: 0, scale: 0.96, y: 12 }}
-            animate={isMobile ? { y: 0, opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-            exit={isMobile ? { y: '100%', opacity: 1 } : { opacity: 0, scale: 0.96, y: 12 }}
-            transition={
-              isMobile 
-                ? { type: 'spring', damping: 32, stiffness: 340, mass: 0.8 }
-                : { duration: 0.2, ease: [0.23, 1, 0.32, 1] }
+            animate={
+              isMobile
+                ? { y: 0, opacity: 1, transition: { type: 'spring', damping: 32, stiffness: 340, mass: 0.8 } }
+                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }
+            }
+            exit={
+              isMobile
+                ? { y: '100%', opacity: 1, transition: { duration: 0.14, ease: 'easeOut' } }
+                : { opacity: 0, scale: 0.96, y: 8, transition: { duration: 0.14, ease: 'easeOut' } }
             }
             drag={isMobile ? 'y' : false}
             dragControls={dragControls}

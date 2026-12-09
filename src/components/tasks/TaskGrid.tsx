@@ -732,7 +732,7 @@ const TaskGrid: FC<TaskGridProps> = ({
             {isMenuOpen && (
               <div 
                 data-testid="task-status-menu"
-                className="absolute left-0 top-full mt-1.5 z-50 min-w-[170px] p-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-100"
+                className="absolute left-0 top-full mt-1.5 z-50 min-w-[170px] p-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-lg animate-in fade-in zoom-in-95 duration-100"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-faint)] border-b border-[var(--color-divider)]/40 mb-1 flex items-center justify-between">
@@ -845,7 +845,7 @@ const TaskGrid: FC<TaskGridProps> = ({
             {isAssigneeOpen && (
               <div
                 data-testid="task-assignee-menu"
-                className="absolute left-0 top-full mt-1.5 z-50 min-w-[180px] p-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-100"
+                className="absolute left-0 top-full mt-1.5 z-50 min-w-[180px] p-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-divider)] shadow-lg animate-in fade-in zoom-in-95 duration-100"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-faint)] border-b border-[var(--color-divider)]/40 mb-1">
@@ -1540,6 +1540,78 @@ const TaskGrid: FC<TaskGridProps> = ({
       {/* ── 4. Mobile View Cards (Touch-friendly & responsive) ── */}
       {mobileViewMode === 'cards' && (
         <div className="grid grid-cols-1 gap-3 lg:hidden">
+          {onViewModeChange && (
+            <div className="p-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-divider)] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <select
+                  value={selectedModule}
+                  onChange={e => setSelectedModule(e.target.value)}
+                  className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--color-text)] max-w-[130px] truncate"
+                  aria-label="Filter by module"
+                >
+                  <option value="all">Modules ({modules.length})</option>
+                  {modules.map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+                <select
+                  value={selectedRelease}
+                  onChange={e => setSelectedRelease(e.target.value)}
+                  className="bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--color-text)] max-w-[120px] truncate"
+                  aria-label="Filter by release"
+                >
+                  <option value="all">Releases ({releases.length})</option>
+                  {releases.map(r => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="inline-flex items-center p-0.5 bg-[var(--color-surface-2)] border border-[var(--color-divider)] rounded-lg gap-0.5 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => onViewModeChange('grid')}
+                  className={clsx(
+                    "px-2.5 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer",
+                    viewMode === 'grid'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold"
+                      : "text-[var(--color-text-muted)]"
+                  )}
+                  aria-label="Grid Matrix View"
+                >
+                  <LayoutGrid size={13} />
+                  <span>Grid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onViewModeChange('board')}
+                  className={clsx(
+                    "px-2.5 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer",
+                    viewMode === 'board'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold"
+                      : "text-[var(--color-text-muted)]"
+                  )}
+                  aria-label="Kanban Board View"
+                >
+                  <Kanban size={13} />
+                  <span>Board</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onViewModeChange('timeline')}
+                  className={clsx(
+                    "px-2.5 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer",
+                    viewMode === 'timeline'
+                      ? "bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] font-bold"
+                      : "text-[var(--color-text-muted)]"
+                  )}
+                  aria-label="Timeline Gantt View"
+                >
+                  <GanttChart size={13} />
+                  <span>Timeline</span>
+                </button>
+              </div>
+            </div>
+          )}
           {filteredTasks.length === 0 && (
             <div className="p-6 text-center rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface)] space-y-3">
               <div className="text-xs font-bold text-[var(--color-text)]">No tasks match active filters</div>

@@ -4,7 +4,7 @@ import {
   LogEntry, TaskStatus, TaskPriority, CustomField 
 } from '../types';
 import { getDefaultState } from './defaultState';
-import { nowISO, todayStr, getBusinessDays, addBusDays, getNextBusDay } from '../utils/projectUtils';
+import { nowISO, todayStr, getBusinessDays, addBusDays, getNextBusDay, sanitizeParsedJson } from '../utils/projectUtils';
 import { resolveTaskTransition, TaskTransitionResult } from '../utils/stateMachines';
 
 import { importProjectExcel } from '../services/excelService';
@@ -145,7 +145,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     if (savedData) {
       try {
-        const parsed = JSON.parse(savedData);
+        const parsed = sanitizeParsedJson(JSON.parse(savedData));
         const defaultState = getDefaultState();
         const finalTheme = parsed.theme || 'pulse';
         document.documentElement.setAttribute('data-theme', finalTheme);

@@ -301,7 +301,7 @@ const MainApp: React.FC = () => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
                 transition={{ duration: 0.14 }}
-                className="fixed bottom-16 lg:bottom-5 right-5 z-50 px-3.5 py-2 rounded-xl bg-[var(--color-surface)]/95 backdrop-blur-xl border border-[var(--color-primary-hex)]/35 shadow-xl text-xs flex items-center gap-2.5 pointer-events-none"
+                className="fixed bottom-16 lg:bottom-5 right-5 z-50 px-3.5 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-primary-hex)]/35 shadow-lg text-xs flex items-center gap-2.5 pointer-events-none"
                 role="status"
                 aria-live="polite"
               >

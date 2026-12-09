@@ -232,7 +232,7 @@ const SettingsView: React.FC = () => {
         ) : activeTab === 'access' ? (
           <div className="space-y-6">
             {/* Header info card */}
-            <div className="card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[var(--color-surface)]/90 backdrop-blur-xl border border-[var(--color-divider)]">
+            <div className="card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[var(--color-surface)] border border-[var(--color-divider)]">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-highlight-hex)] text-[var(--color-primary-hex)] flex items-center justify-center shrink-0">
                   <ShieldCheck size={24} />

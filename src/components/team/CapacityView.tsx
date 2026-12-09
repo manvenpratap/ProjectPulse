@@ -25,7 +25,7 @@ import {
   ArrowRight,
   ExternalLink,
   Check,
-  Sparkles
+  ListChecks
 } from 'lucide-react';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'motion/react';
@@ -1902,7 +1902,7 @@ const CapacityView: React.FC<CapacityViewProps> = ({ initialMode }) => {
               <div>
                 <div className="flex items-center justify-between mb-2.5">
                   <h4 className="font-bold text-xs text-[var(--color-text)] uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles size={13} className="text-cyan-500" />
+                    <ListChecks size={13} className="text-cyan-500" />
                     Assigned Active Tasks ({assignedTasks.length})
                   </h4>
                   {assignedTasks.length > 0 && (

@@ -31,7 +31,7 @@ import {
   ChevronDown,
   Calendar,
   AlertCircle,
-  Sparkles,
+  Zap,
   ListChecks,
   ExternalLink,
   Link as LinkIcon
@@ -2387,7 +2387,7 @@ export const FunctionalMatrix: React.FC = () => {
                         title="Auto-inferred from constituent screen tasks. Click to clear."
                         className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-hex)]/10 border border-[var(--color-primary-hex)]/30 rounded-full px-2 py-0.5 hover:bg-[var(--color-primary-hex)]/20 cursor-pointer transition-colors"
                       >
-                        <Sparkles size={10} />
+                        <Zap size={10} />
                         <span>Auto: {editForm.release}</span>
                         <X size={9} className="opacity-70" />
                       </button>
@@ -2424,7 +2424,7 @@ export const FunctionalMatrix: React.FC = () => {
                         title="Auto-inferred from feature name keywords. Click to clear."
                         className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary-hex)] bg-[var(--color-primary-hex)]/10 border border-[var(--color-primary-hex)]/30 rounded-full px-2 py-0.5 hover:bg-[var(--color-primary-hex)]/20 cursor-pointer transition-colors"
                       >
-                        <Sparkles size={10} />
+                        <Zap size={10} />
                         <span>Auto: {editForm.category}</span>
                         <X size={9} className="opacity-70" />
                       </button>
@@ -2514,7 +2514,7 @@ export const FunctionalMatrix: React.FC = () => {
                 <div className="p-3 rounded-xl bg-[var(--color-primary-hex)]/5 border border-dashed border-[var(--color-primary-hex)]/30 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--color-primary-hex)] uppercase tracking-wider">
-                      <Sparkles size={13} />
+                      <Zap size={13} />
                       <span>Suggested Screens (Token-Overlap Match)</span>
                     </div>
                     <span className="text-[10px] text-[var(--color-text-muted)]">Click pill to add</span>

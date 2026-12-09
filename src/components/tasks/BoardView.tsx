@@ -41,7 +41,7 @@ const BoardView: FC<BoardViewProps> = ({ onEditTask }) => {
         const columnTasks = filteredTasks.filter(t => t.status === col.id);
         
         return (
-          <div key={col.id} className="w-[320px] flex flex-col h-full bg-[var(--color-surface-2)]/60 rounded-3xl border border-[var(--color-divider)]">
+          <div key={col.id} className="w-[320px] flex flex-col h-full bg-[var(--color-surface-2)]/60 rounded-2xl border border-[var(--color-divider)]">
             <div className={clsx("p-5 border-b-2 flex items-center justify-between shrink-0", col.color)}>
                <div className="flex items-center gap-3">
                   <h3 className="font-bold text-sm text-[var(--color-text)] tracking-tight">{col.title}</h3>
@@ -49,7 +49,7 @@ const BoardView: FC<BoardViewProps> = ({ onEditTask }) => {
                     {columnTasks.length}
                   </span>
                </div>
-               <button className="p-1 hover:bg-[var(--color-surface)] rounded-lg transition-colors text-[var(--color-text-faint)] hover:text-[var(--color-text)]">
+               <button type="button" aria-label={`Column actions for ${col.title}`} className="p-1.5 hover:bg-[var(--color-surface)] rounded-lg transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]">
                   <MoreVertical size={16} />
                </button>
             </div>
@@ -67,7 +67,7 @@ const BoardView: FC<BoardViewProps> = ({ onEditTask }) => {
                     onClick={() => onEditTask(task.id)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEditTask(task.id); } }}
                     className={clsx(
-                      "bg-[var(--color-surface)] border rounded-2xl p-4 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-150 active:scale-[0.99] cursor-pointer group motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]",
+                      "bg-[var(--color-surface)] border rounded-xl p-4 transition-[border-color] duration-150 active:scale-[0.99] cursor-pointer group motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-hex)]",
                       blocked ? "border-amber-200/60 bg-amber-500/5" : "border-[var(--color-divider)] hover:border-[var(--color-text-faint)]"
                     )}
                   >

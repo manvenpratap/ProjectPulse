@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useProject } from '../../store/ProjectContext';
-import { Check, Search, Sparkles, Palette } from 'lucide-react';
+import { Check, Search, Palette } from 'lucide-react';
 import { motion } from 'motion/react';
 import clsx from 'clsx';
 import { runCircularThemeTransition } from '../../utils/designSpells';
@@ -1655,7 +1655,7 @@ export const ThemeGrid: React.FC<ThemeGridProps> = ({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--color-text)] flex items-center gap-1.5 uppercase tracking-wider">
-                <Sparkles size={14} className="text-amber-500" />
+                <Palette size={14} className="text-amber-500" />
                 Featured Design Systems ({featuredThemes.length})
               </span>
             </div>

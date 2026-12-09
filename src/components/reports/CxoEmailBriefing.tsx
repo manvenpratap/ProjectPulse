@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useProject } from '../../store/ProjectContext';
+import { escapeHtml } from '../../utils/projectUtils';
 import { 
   Mail, 
   Copy, 
@@ -16,7 +17,6 @@ import {
   FileText,
   Code,
   Layers,
-  Sparkles,
   HelpCircle,
   Calendar,
   Clock,
@@ -347,7 +347,7 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
           <tr>
             <td colspan="2" style="padding-top: 10px;">
               <h1 style="margin: 0; font-size: 19px; font-weight: 800; color: #ffffff; letter-spacing: -0.4px; line-height: 1.3; word-break: break-word;">
-                ${state.name}
+                ${escapeHtml(state.name)}
               </h1>
             </td>
           </tr>
@@ -356,7 +356,7 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="font-size: 11px; color: #94a3b8; font-family: monospace;">
-                    Reporting Period: <strong style="color: #cbd5e1;">${periodStr}</strong>
+                    Reporting Period: <strong style="color: #cbd5e1;">${escapeHtml(periodStr)}</strong>
                   </td>
                   <td align="right" style="font-size: 9.5px; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap;">
                     Privileged
@@ -384,7 +384,7 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
       if (execAsk.trim()) {
         h += `
         <div style="margin-bottom: 12px; font-size: 13.5px; line-height: 1.55; color: ${textMain}; background: ${cardBg}; padding: 12px 16px; border-radius: 8px; border: 1px solid ${borderCol}; border-top: 3px solid #8b5cf6;">
-          <strong>Direct Steering Ask:</strong> ${execAsk.replace(/\n/g, '<br>')}
+          <strong>Direct Steering Ask:</strong> ${escapeHtml(execAsk).replace(/\n/g, '<br>')}
         </div>
 `;
       }
@@ -398,8 +398,8 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
         pendingDecisions.forEach(d => {
           h += `
           <li style="margin-bottom: 4px;">
-            <strong>${d.title}:</strong> ${d.desc || 'Requires executive approval'} 
-            <span style="color: #7c3aed; font-size: 11px; font-weight: 700;">[Due: ${fmtDate(d.dueDate)}]</span>
+            <strong>${escapeHtml(d.title)}:</strong> ${escapeHtml(d.desc || 'Requires executive approval')} 
+            <span style="color: #7c3aed; font-size: 11px; font-weight: 700;">[Due: ${escapeHtml(fmtDate(d.dueDate))}]</span>
           </li>
 `;
         });
@@ -422,7 +422,7 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
           Executive Status Commentary
         </div>
         <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: ${textMain}; font-style: italic;">
-          “${execNote}”
+          “${escapeHtml(execNote)}”
         </p>
       </td>
     </tr>
@@ -589,8 +589,8 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
         const rowBg = idx % 2 === 0 ? cardBg : innerCardBg;
         h += `
           <tr style="background: ${rowBg}; border-bottom: 1px solid ${borderCol};">
-            <td style="padding: 8px 10px; font-weight: 700; color: ${textMain};">${m.name}</td>
-            <td style="padding: 8px 10px; color: ${textSub}; font-family: monospace; font-size: 11px;">${m.releaseTarget}</td>
+            <td style="padding: 8px 10px; font-weight: 700; color: ${textMain};">${escapeHtml(m.name)}</td>
+            <td style="padding: 8px 10px; color: ${textSub}; font-family: monospace; font-size: 11px;">${escapeHtml(m.releaseTarget)}</td>
             <td style="padding: 8px 10px; text-align: center; color: ${textSub}; font-family: monospace;">${m.completed}/${m.total}</td>
             <td style="padding: 8px 10px;">
               <div style="background: ${borderCol}; border-radius: 4px; height: 6px; width: 100%; overflow: hidden;">
@@ -622,10 +622,10 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
         h += `
           <tr style="border-bottom: 1px solid ${innerCardBg};">
             <td style="padding: 7px 4px; font-weight: 600; color: ${textMain};">
-              [x] ${w.name}
+              [x] ${escapeHtml(w.name)}
             </td>
             <td style="padding: 7px 4px; color: ${textSub}; font-size: 11px; text-align: right; font-family: monospace;">
-              ${w.module || 'Core'} • ${w.assignee || 'Team'}
+              ${escapeHtml(w.module || 'Core')} • ${escapeHtml(w.assignee || 'Team')}
             </td>
           </tr>
 `;
@@ -651,10 +651,10 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
         h += `
           <tr style="border-bottom: 1px solid ${borderCol};">
             <td style="padding: 7px 4px; font-weight: 600; color: ${textMain};">
-              [ ] ${t.name}
+              [ ] ${escapeHtml(t.name)}
             </td>
             <td style="padding: 7px 4px; color: ${textSub}; font-size: 11px; text-align: right; font-family: monospace;">
-              Due: ${fmtDate(t.dueDate)} • ${t.assignee || 'Assigned'}
+              Due: ${escapeHtml(fmtDate(t.dueDate))} • ${escapeHtml(t.assignee || 'Assigned')}
             </td>
           </tr>
 `;
@@ -680,16 +680,16 @@ export const CxoEmailBriefing: React.FC<CxoEmailBriefingProps> = ({
         const dd = daysDiff(ot.dueDate);
         h += `
           <li style="margin-bottom: 4px;">
-            <strong>Overdue (${Math.abs(dd || 0)}d):</strong> ${ot.name} 
-            <span style="font-family: monospace; font-size: 11px;">[Assignee: ${ot.assignee || 'Unassigned'}]</span>
+            <strong>Overdue (${Math.abs(dd || 0)}d):</strong> ${escapeHtml(ot.name)} 
+            <span style="font-family: monospace; font-size: 11px;">[Assignee: ${escapeHtml(ot.assignee || 'Unassigned')}]</span>
           </li>
 `;
       });
       criticalRisks.slice(0, 4).forEach(r => {
         h += `
           <li style="margin-bottom: 4px;">
-            <strong>High Risk:</strong> ${r.title} 
-            <span style="font-family: monospace; font-size: 11px;">[Owner: ${r.owner || 'Lead'} • Impact: High]</span>
+            <strong>High Risk:</strong> ${escapeHtml(r.title)} 
+            <span style="font-family: monospace; font-size: 11px;">[Owner: ${escapeHtml(r.owner || 'Lead')} • Impact: High]</span>
           </li>
 `;
       });

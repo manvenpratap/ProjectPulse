@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserRole, RolePermissions, UserAccount } from '../types';
+import { sanitizeParsedJson } from '../utils/projectUtils';
 
 export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
   'Admin': {
@@ -127,7 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [users, setUsers] = useState<UserAccount[]>(() => {
     try {
       const saved = localStorage.getItem('pp-auth-users');
-      if (saved) return JSON.parse(saved);
+      if (saved) return sanitizeParsedJson(JSON.parse(saved));
     } catch (e) {
       console.warn('Failed to parse pp-auth-users', e);
     }
@@ -138,7 +139,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const saved = localStorage.getItem('pp-auth-roles');
       if (saved) {
-        return { ...DEFAULT_ROLE_PERMISSIONS, ...JSON.parse(saved) };
+        return { ...DEFAULT_ROLE_PERMISSIONS, ...sanitizeParsedJson(JSON.parse(saved)) };
       }
     } catch (e) {
       console.warn('Failed to parse pp-auth-roles', e);

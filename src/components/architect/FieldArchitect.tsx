@@ -29,7 +29,7 @@ import {
   Bug,
   Package,
   TrendingUp,
-  Sparkles,
+  Zap,
   Copy,
   Check,
   X,
@@ -1183,7 +1183,7 @@ export const FieldArchitect: React.FC = () => {
                 <div className="pt-3 border-t border-[var(--color-divider)]">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-faint)] flex items-center gap-1.5">
-                      <Sparkles size={11} className="text-amber-500" />
+                      <Zap size={11} className="text-amber-500" />
                       <span>Quick Templates</span>
                     </span>
                     <span className="text-[10px] font-mono text-[var(--color-text-faint)]">1-CLICK ADD</span>

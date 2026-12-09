@@ -16,7 +16,6 @@ import {
   FileSpreadsheet, 
   User, 
   Calendar, 
-  Sparkles, 
   ArrowUpDown, 
   CheckCircle2, 
   LayoutList, 
